@@ -1,0 +1,81 @@
+---
+description: Whale frontend and backend testing rules
+globs: backend/tests/**/*.py,backend/app/**/tests/**/*.py,mobile/**/*.test.ts,mobile/**/*.test.tsx,mobile/**/*.spec.ts,mobile/**/*.spec.tsx,mobile/e2e/**/*
+alwaysApply: false
+---
+
+# Whale Testing Rules
+
+Test behavior and domain invariants rather than implementation details.
+
+## Backend
+
+Use:
+
+- pytest
+- pytest-asyncio
+- HTTPX
+- real PostgreSQL test database for PostgreSQL-specific behavior
+- Redis test instance for session behavior
+
+Do not use SQLite as the sole replacement for PostgreSQL when testing:
+
+- locking
+- concurrency
+- constraints
+- PostgreSQL-specific behavior
+
+## Critical Backend Tests
+
+Cover:
+
+- invalid session rejected
+- expired session rejected
+- logout revokes Redis session
+- user cannot access another user's booking
+- conversation membership enforced
+- unverified coach cannot receive booking
+- suspended coach cannot receive booking
+- minimum booking duration
+- same slot cannot be double-booked
+- final package entitlement cannot be consumed twice
+- review eligibility
+- duplicate payment webhook is idempotent
+- manipulated client price ignored
+
+## Mobile
+
+Test:
+
+- loading
+- success
+- empty
+- failure
+- retry
+- disabled/submitting states
+
+Critical learner flow:
+
+Explore
+→ Coach
+→ Booking
+→ Payment
+→ Training
+→ Review
+
+## Regression
+
+When fixing a meaningful bug:
+
+1. reproduce the failure
+2. add a regression test when practical
+3. fix the root cause
+4. verify the test passes
+
+Prioritize regression tests for:
+
+- auth
+- booking
+- packages
+- payment
+- permissions

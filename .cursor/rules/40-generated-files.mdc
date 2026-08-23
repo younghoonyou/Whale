@@ -1,0 +1,33 @@
+---
+description: Rules for generated files and generated API contracts
+globs: contracts/**/*,mobile/src/generated/**/*,backend/openapi.json,backend/openapi.yaml
+alwaysApply: false
+---
+
+# Generated File Rules
+
+Files in generated locations are machine-generated.
+
+Do not manually edit generated API contract files.
+
+If a generated TypeScript API type is wrong:
+
+1. fix the FastAPI/Pydantic source schema
+2. regenerate OpenAPI
+3. regenerate TypeScript types/client
+
+Do not patch the generated output to hide a contract mismatch.
+
+Do not duplicate generated interfaces manually unless there is a clear UI-specific view model.
+
+Generated code and UI view models are separate concepts.
+
+Generated:
+
+`CoachResponse`
+
+UI-specific:
+
+`CoachCardViewModel`
+
+may coexist when transformation has a real purpose.

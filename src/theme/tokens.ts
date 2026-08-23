@@ -1,0 +1,31 @@
+export const colors = {
+  primary: '#101E5A',
+  secondary: '#5D80B6',
+  background: '#F7F8F9',
+  surface: '#FFFFFF',
+  textPrimary: '#191C1D',
+  textBrand: '#101E5A',
+  textMuted: '#454650',
+  borderLight: '#C6C5D1',
+  borderStrong: '#ACBDD3',
+  iconSurface: '#EDEEEF',
+  disabledPrimary: '#8D97B5',
+  ambient: '#D5E3FF',
+  subtle: '#F3F4F5',
+  divider: '#E1E3E4',
+  textSubtle: '#767681',
+  placeholder: '#7C8DA1',
+  accent: '#A2C5FF',
+  link: '#3B5F93',
+  warningSurface: '#FFDAD6',
+  warningText: '#93000A',
+  rating: '#F59E0B',
+  alert: '#BA1A1A',
+  success: '#22C55E',
+  statusText: '#001B3C',
+} as const;
+
+export const layout = {
+  maxContentWidth: 448,
+  screenPadding: 20,
+} as const;

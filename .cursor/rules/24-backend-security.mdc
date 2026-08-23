@@ -1,0 +1,84 @@
+---
+description: Security and authorization requirements for Whale sensitive backend operations including bookings payments files coach verification and messaging
+alwaysApply: false
+---
+
+# Whale Backend Security
+
+Frontend restrictions are not security controls.
+
+Every sensitive backend action must enforce authorization.
+
+## Authorization Question
+
+For each sensitive action determine:
+
+1. Who is acting?
+2. What resource are they acting on?
+3. What action are they requesting?
+4. What proves they are allowed?
+
+## Ownership
+
+Always enforce object-level authorization.
+
+Examples:
+
+- booking ownership
+- conversation membership
+- coach-profile ownership
+- certification ownership
+- review eligibility
+- earnings access
+- payment ownership
+
+Knowing a resource UUID does not grant access.
+
+## Coach Permissions
+
+`appMode == "coach"` is client UI state.
+
+It never grants backend permissions.
+
+Backend must check actual coach status.
+
+Only properly verified/eligible coaches may perform operations requiring verified coach status.
+
+## Certification
+
+Private certification documents must remain private.
+
+Public coach responses may expose safe metadata only.
+
+## Reviews
+
+Only eligible completed training relationships may produce reviews.
+
+Backend must enforce this.
+
+## Payments
+
+Never trust:
+
+- client total
+- client discount
+- client refund amount
+- client payment-success claim
+
+## Files
+
+Private storage objects require authorization for both upload and read.
+
+## Sessions
+
+Authentication token must never be logged.
+
+## Errors
+
+Do not return:
+
+- stack traces
+- SQL errors
+- Redis errors
+- storage credentials
+- provider secrets

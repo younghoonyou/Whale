@@ -1,0 +1,55 @@
+---
+description: Shared FastAPI to React Native API contract conventions
+globs: backend/app/**/schemas.py,backend/app/**/router.py,backend/app/**/routers.py,mobile/src/api/**/*.ts,mobile/src/api/**/*.tsx,mobile/src/queries/**/*.ts,mobile/src/hooks/**/*.ts,contracts/**/*
+alwaysApply: false
+---
+
+# Whale API Contract Rules
+
+FastAPI OpenAPI is the source of truth for the mobile/backend API contract.
+
+Preferred flow:
+
+Pydantic schemas
+→ FastAPI OpenAPI
+→ generated TypeScript contract
+→ React Query API layer
+
+Do not manually maintain duplicate TypeScript response interfaces when generated contracts are available.
+
+## Versioning
+
+API prefix:
+
+`/api/v1`
+
+## Resources
+
+Prefer resource-oriented URLs.
+
+Examples:
+
+- `/api/v1/coaches`
+- `/api/v1/bookings`
+- `/api/v1/packages`
+- `/api/v1/reviews`
+- `/api/v1/conversations`
+
+## Dates
+
+All date-time values must use explicit ISO 8601 timezone semantics.
+
+Never return ambiguous local datetime strings.
+
+## Money
+
+Represent money using integer minor units plus currency.
+
+Example:
+
+```json
+{
+  "amount": 4500,
+  "currency": "CAD"
+}
+```

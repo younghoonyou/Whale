@@ -1,0 +1,114 @@
+---
+description: Redis-backed opaque session authentication rules for Whale
+globs: backend/app/**/auth/**/*.py,backend/app/**/security*.py,backend/app/**/session*.py,backend/app/redis/**/*.py
+alwaysApply: false
+---
+
+# Whale Redis Session Authentication
+
+Whale uses server-side sessions stored in Redis.
+
+The mobile client receives an opaque random session token.
+
+The token is NOT a JWT.
+
+## Flow
+
+React Native
+→ opaque session credential
+→ FastAPI
+→ Redis session lookup
+→ authenticated principal
+
+## Token
+
+Generate session credentials using cryptographically secure randomness.
+
+Use sufficient entropy.
+
+Do not generate tokens from:
+
+- user IDs
+- timestamps
+- sequential numbers
+- predictable random generators
+
+## Redis
+
+Prefer storing a hash of the presented session credential.
+
+Conceptually:
+
+session:{sha256(token)}
+
+Session data may include:
+
+- user ID
+- creation time
+- idle expiration
+- absolute expiration
+- session/security version
+
+Avoid unnecessary PII.
+
+## Mobile Transport
+
+Use HTTPS.
+
+Mobile may send:
+
+Authorization: Bearer <opaque-session-token>
+
+The mobile application must store the credential in secure OS-backed storage.
+
+Do not store it in ordinary AsyncStorage.
+
+## Expiration
+
+Enforce expiration server-side.
+
+Support:
+
+- idle timeout
+- absolute lifetime
+
+Redis TTL should participate in expiration enforcement.
+
+## Logout
+
+Logout must revoke/delete the Redis session.
+
+Removing the local token alone is insufficient.
+
+## Session Rotation
+
+Rotate session credentials after security-sensitive authentication events where appropriate.
+
+Old session credentials must become invalid.
+
+## Redis Failure
+
+Protected routes must fail closed.
+
+If Redis cannot verify the session:
+
+do NOT treat the user as authenticated.
+
+## Authorization
+
+Session authentication proves identity.
+
+It does not prove permission.
+
+Do not permanently encode mutable authorization such as coach verification into a session and trust it forever.
+
+Sensitive operations should query authoritative business state when necessary.
+
+## Logging
+
+Never log:
+
+- session token
+- Authorization header
+- recoverable session key
+- password

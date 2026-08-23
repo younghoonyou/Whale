@@ -1,0 +1,103 @@
+---
+alwaysApply: true
+---
+
+# Whale Core Rules
+
+Whale is a C2C sports coaching marketplace connecting learners with qualified local coaches.
+
+Initial sports:
+
+- Fitness
+- Tennis
+- Pickleball
+
+Repository structure:
+
+- `mobile/` — React Native application
+- `backend/` — FastAPI backend
+- `.cursor/skills/` — specialized implementation/domain guidance
+
+## Core Product Model
+
+A Whale user has one account.
+
+A user may:
+
+- use Whale as a learner
+- apply to become a coach
+- become a verified coach
+- continue using learner features
+- switch between learner and coach experiences
+
+Never create separate learner and coach accounts for the same user.
+
+## System of Record
+
+The backend is authoritative for:
+
+- authentication
+- authorization
+- coach verification
+- coach eligibility
+- bookings
+- availability conflicts
+- package balances
+- reviews and review eligibility
+- payments
+- refunds
+- coach earnings
+- no-show outcomes
+
+Never trust client state for these decisions.
+
+## Durable vs Ephemeral State
+
+PostgreSQL is the durable source of truth.
+
+Redis is for:
+
+- authenticated sessions
+- rate limiting
+- short-lived locks where appropriate
+- realtime pub/sub
+- presence
+- ephemeral cache
+
+Never store durable Whale business data only in Redis.
+
+## Money
+
+Never use floating-point values for authoritative money.
+
+Prefer integer minor currency units.
+
+Example:
+
+4500 CAD = $45.00
+
+## Time
+
+All backend timestamps must have explicit timezone semantics.
+
+Never create ambiguous booking timestamps.
+
+## Security
+
+Never log:
+
+- passwords
+- session tokens
+- Authorization headers
+- payment-card data
+- payment provider secrets
+- private certification URLs or documents
+
+## Engineering Rule
+
+Before implementing new architecture:
+
+1. inspect existing project patterns
+2. reuse existing abstractions where appropriate
+3. avoid introducing a second library for the same responsibility
+4. preserve frontend/backend contract compatibility

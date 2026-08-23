@@ -1,0 +1,131 @@
+---
+description: PostgreSQL SQLAlchemy and Alembic rules for Whale backend persistence
+globs: backend/app/**/models.py,backend/app/**/repository.py,backend/app/**/repositories.py,backend/alembic/**/*.py,backend/alembic.ini
+alwaysApply: false
+---
+
+# Whale PostgreSQL Rules
+
+PostgreSQL is Whale's durable source of truth.
+
+## Migrations
+
+Every schema change requires Alembic.
+
+Never:
+
+- manually alter production schema
+- modify an already-applied migration instead of creating a new one
+- rely on `Base.metadata.create_all()` for production migration
+
+## IDs
+
+Prefer UUID primary identifiers for domain resources.
+
+## Timestamps
+
+Use timezone-aware timestamps.
+
+Use consistent:
+
+- `created_at`
+- `updated_at`
+
+where appropriate.
+
+## Money
+
+Never use:
+
+- FLOAT
+- REAL
+
+for authoritative money.
+
+Prefer:
+
+- BIGINT minor currency units
+
+Example:
+
+4500 = CAD $45.00
+
+Store currency explicitly where necessary.
+
+## Integrity
+
+Use real database constraints.
+
+Prefer:
+
+- foreign keys
+- unique constraints
+- check constraints
+
+Examples:
+
+- rating between 1 and 5
+- minimum booking duration >= 60
+- one review per booking
+- unique favorite relationship
+- unique provider webhook ID
+
+## Concurrency
+
+Never rely on:
+
+SELECT
+→ modify Python object
+→ UPDATE
+
+for concurrency-sensitive counters without protection.
+
+Critical examples:
+
+- final package session
+- booking slot
+- payment event processing
+
+Use appropriate PostgreSQL mechanisms:
+
+- row locking
+- atomic updates
+- unique constraints
+- transactions
+
+## Package Balance
+
+Package entitlement must never become negative.
+
+Concurrent attempts to consume the last session must not both succeed.
+
+## Booking Collision
+
+Displayed availability is not authoritative.
+
+Backend/database logic must protect against simultaneous conflicting bookings.
+
+## Indexes
+
+Add indexes based on actual query patterns.
+
+Likely high-value fields:
+
+- users.email
+- coach status
+- coach sport
+- booking coach ID
+- booking learner ID
+- booking start time
+- review coach ID
+- conversation message timestamps
+
+Avoid speculative indexing of every column.
+
+## N+1
+
+Review relationship loading carefully.
+
+Use explicit loading strategies where appropriate.
+
+Do not issue separate repetitive queries for every coach in a search result.

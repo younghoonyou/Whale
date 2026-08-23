@@ -1,0 +1,108 @@
+---
+description: FastAPI backend architecture and service-layer rules for Whale
+globs: backend/**/*.py,backend/pyproject.toml
+alwaysApply: false
+---
+
+# Whale FastAPI Rules
+
+Backend stack:
+
+- Python 3.12+
+- FastAPI
+- Pydantic v2
+- SQLAlchemy 2.x async
+- PostgreSQL
+- Alembic
+- Redis
+
+## Architecture
+
+Prefer domain-oriented modules.
+
+Example:
+
+backend/app/domains/bookings/
+
+- router.py
+- schemas.py
+- service.py
+- repository.py
+- models.py
+- exceptions.py
+
+Follow:
+
+Router
+→ Service
+→ Repository
+→ PostgreSQL
+
+External integrations:
+
+Service
+→ Provider Adapter
+
+## Router
+
+Routers should:
+
+- validate HTTP input
+- resolve dependencies
+- resolve authenticated principal
+- invoke services
+- return typed response schemas
+
+Routers must not contain:
+
+- SQL queries
+- payment calculations
+- package accounting
+- booking state machines
+- large business workflows
+
+## Service
+
+Services own domain/application logic.
+
+Examples:
+
+- BookingService
+- CoachService
+- PaymentService
+- ReviewService
+
+## Repository
+
+Repositories own persistence operations.
+
+Do not scatter SQLAlchemy queries throughout routes.
+
+## Database
+
+Use async SQLAlchemy 2.x patterns.
+
+Do not:
+
+- create an engine per request
+- keep global ORM sessions
+- use hidden repository commits
+- use `create_all()` as production migration strategy
+
+## Transactions
+
+Explicitly define transactions for operations affecting multiple durable resources.
+
+Critical examples:
+
+- booking creation
+- package consumption
+- payment bookkeeping
+- refunds
+- payouts
+
+## Schemas
+
+Pydantic API schemas and SQLAlchemy models are separate responsibilities.
+
+Never automatically expose an ORM model as an API response.

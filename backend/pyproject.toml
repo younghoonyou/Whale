@@ -1,0 +1,41 @@
+[project]
+name = "whale-api"
+version = "0.1.0"
+description = "FastAPI backend for the Whale sports coaching marketplace"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic==1.19.1",
+  "asyncpg==0.31.0",
+  "email-validator==2.3.0",
+  "fastapi==0.141.1",
+  "pydantic-settings==2.15.0",
+  "redis==8.1.0",
+  "sqlalchemy==2.0.52",
+  "uvicorn[standard]==0.52.4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx==0.28.1",
+  "pytest==9.1.1",
+  "pytest-asyncio==1.4.0",
+  "ruff==0.16.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]

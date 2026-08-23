@@ -1,0 +1,126 @@
+---
+description: React Native engineering conventions for the Whale mobile application
+globs: mobile/**/*.ts,mobile/**/*.tsx,mobile/package.json,mobile/tailwind.config.*
+alwaysApply: false
+---
+
+# Whale React Native Rules
+
+Technology:
+
+- React Native
+- TypeScript
+- Tailwind-compatible React Native styling
+- React Native Vector Icons
+- TanStack React Query
+- Zustand
+
+## State Ownership
+
+TanStack React Query owns server state.
+
+Examples:
+
+- coaches
+- bookings
+- reviews
+- availability
+- packages
+- messages
+- certifications
+- profile
+- favorites
+- earnings
+
+Zustand owns shared client state only.
+
+Examples:
+
+- onboarding draft
+- booking draft
+- learner/coach UI mode
+- Explore filters
+- local UI preferences
+
+Never duplicate React Query server data into Zustand.
+
+## Components
+
+Prefer:
+
+- typed function components
+- named exports
+- reusable existing Whale components
+
+Do not create custom primitives when an existing project component already solves the problem.
+
+## Styling
+
+Use Whale design tokens.
+
+Do not repeatedly hardcode brand colors.
+
+Primary:
+
+`#101e5a`
+
+Secondary:
+
+`#5d80b6`
+
+Background:
+
+`#f7f8f9`
+
+Surface:
+
+`#ffffff`
+
+## Icons
+
+Use React Native Vector Icons.
+
+Do not use emoji as functional icons.
+
+## Lists
+
+Use `FlatList` or `SectionList` for potentially large collections.
+
+Avoid rendering large server-backed datasets using `ScrollView` + `.map()`.
+
+## Navigation
+
+Pass stable resource IDs between screens where possible.
+
+Prefer:
+
+`coachId`
+
+over passing a large stale coach object.
+
+## Accessibility
+
+Interactive controls must consider:
+
+- accessible label
+- appropriate role
+- disabled state
+- touch target around 44x44
+- large text
+- color-independent state communication
+
+## Network Actions
+
+User-triggered mutations must expose:
+
+- loading
+- success
+- failure
+
+Prevent unsafe duplicate:
+
+- booking
+- payment
+- review
+- cancellation
+- certification submission

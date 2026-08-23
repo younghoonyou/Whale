@@ -1,0 +1,369 @@
+import { useState } from 'react';
+import {
+  Image,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+
+import { colors, layout } from '../../../theme/tokens';
+
+type PackageId = 'single' | 'five' | 'ten';
+
+interface CoachDetailScreenProps {
+  onBack: () => void;
+  onBook: () => void;
+  onMessage: () => void;
+}
+
+const packages = [
+  { id: 'single', label: '1 session', price: 65 },
+  { id: 'five', label: '5 sessions', price: 310, savings: 'Save $15', popular: true },
+  { id: 'ten', label: '10 sessions', price: 600, savings: 'Save $50' },
+] as const;
+
+const specialties = ['Forehand', 'Backhand', 'Match Strategy', 'Footwork'];
+
+export function CoachDetailScreen({
+  onBack,
+  onBook,
+  onMessage,
+}: CoachDetailScreenProps) {
+  const { width } = useWindowDimensions();
+  const contentWidth = Math.min(width, layout.maxContentWidth);
+  const heroHeight = Math.min(400, contentWidth * (400 / 390));
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<PackageId>('five');
+
+  return (
+    <View className="flex-1 bg-background">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="items-center pb-6"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="w-full max-w-content">
+          <ImageBackground
+            accessibilityLabel="Marcus Vance standing on a tennis court"
+            resizeMode="cover"
+            source={require('../../../assets/images/marcus-vance-detail.png')}
+            style={{ height: heroHeight }}
+          >
+            <View className="absolute inset-0 bg-primary/20" />
+            <View className="absolute bottom-0 left-0 right-0 h-44 bg-primary/60" />
+
+            <View className="flex-row items-center justify-between px-5 pt-4">
+              <CircleIconButton
+                accessibilityLabel="Go back"
+                icon="arrow-left"
+                onPress={onBack}
+              />
+              <CircleIconButton
+                accessibilityLabel={
+                  isFavorite ? 'Remove Marcus from favorites' : 'Add Marcus to favorites'
+                }
+                icon={isFavorite ? 'heart' : 'heart-outline'}
+                onPress={() => setIsFavorite(current => !current)}
+              />
+            </View>
+
+            <View className="absolute bottom-0 left-0 right-0 gap-1 px-5 pb-6">
+              <View className="self-start flex-row items-center gap-1 rounded bg-primary px-2 py-0.5">
+                <MaterialCommunityIcons
+                  color={colors.surface}
+                  name="check-decagram"
+                  size={11}
+                />
+                <Text className="text-[10px] font-bold leading-[15px] tracking-[0.5px] text-white">
+                  VERIFIED
+                </Text>
+              </View>
+              <Text className="text-base leading-6 text-white">Marcus Vance</Text>
+              <Text className="text-base leading-6 text-white/90">
+                Professional Tennis Coach • 8 yrs exp
+              </Text>
+            </View>
+          </ImageBackground>
+
+          <View className="-mt-4 gap-6 px-5">
+            <View className="flex-row gap-2">
+              <StatCard icon="star" label="84 reviews" value="4.9" />
+              <StatCard icon="map-marker-outline" label="Burnaby, BC" value="2.4 km" />
+            </View>
+
+            <Card>
+              <CardTitle>About</CardTitle>
+              <Text className="text-base leading-[26px] text-text-muted">
+                Certified tennis coach focused on high-performance technique and
+                competitive strategy. I help intermediate and advanced players level up
+                their game.
+              </Text>
+              <View className="mt-1 flex-row border-t border-divider pt-5">
+                <InfoColumn label="EXPERIENCE" value={'8 years\ncoaching'} />
+                <InfoColumn label="PLAYING BACKGROUND" value="12 years playing" />
+              </View>
+            </Card>
+
+            <Card>
+              <CardTitle>Specialties</CardTitle>
+              <View className="flex-row flex-wrap gap-2">
+                {specialties.map(specialty => (
+                  <View
+                    key={specialty}
+                    className="rounded-full border border-border-strong bg-surface px-4 py-2"
+                  >
+                    <Text className="text-sm font-medium leading-5 text-text-brand">
+                      {specialty}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </Card>
+
+            <View
+              className="flex-row items-center gap-4 rounded-xl border-l-4 border-primary bg-surface px-4 py-4"
+              style={styles.card}
+            >
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-ambient">
+                <MaterialCommunityIcons
+                  color={colors.primary}
+                  name="certificate-outline"
+                  size={22}
+                />
+              </View>
+              <View className="min-w-0 flex-1 gap-1">
+                <Text className="text-base leading-6 text-text-brand">
+                  Tennis Canada Instructor
+                </Text>
+                <View className="flex-row items-center gap-1">
+                  <MaterialCommunityIcons
+                    color={colors.link}
+                    name="check-decagram"
+                    size={13}
+                  />
+                  <Text className="text-sm leading-5 text-link">Verified by Whale</Text>
+                </View>
+              </View>
+            </View>
+
+            <Card>
+              <CardTitle>Pricing</CardTitle>
+              <View className="gap-3">
+                {packages.map(item => {
+                  const isSelected = item.id === selectedPackage;
+                  return (
+                    <Pressable
+                      key={item.id}
+                      accessibilityLabel={`${item.label}, $${item.price}`}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                      className={[
+                        'min-h-[58px] flex-row items-center justify-between overflow-hidden rounded-lg border px-3 py-3',
+                        isSelected
+                          ? 'border-2 border-primary bg-subtle'
+                          : 'border-border-strong bg-background',
+                      ].join(' ')}
+                      onPress={() => setSelectedPackage(item.id)}
+                    >
+                      <View className="flex-row items-center gap-3">
+                        <View
+                          className={[
+                            'h-5 w-5 items-center justify-center rounded-full border',
+                            isSelected
+                              ? 'border-primary bg-primary'
+                              : 'border-primary bg-transparent',
+                          ].join(' ')}
+                        >
+                          {isSelected ? (
+                            <MaterialCommunityIcons
+                              color={colors.surface}
+                              name="check"
+                              size={12}
+                            />
+                          ) : null}
+                        </View>
+                        <View>
+                          <Text
+                            className={[
+                              'text-base leading-6 text-text-brand',
+                              isSelected ? 'font-medium' : '',
+                            ].join(' ')}
+                          >
+                            {item.label}
+                          </Text>
+                          {'savings' in item ? (
+                            <Text className="text-sm leading-5 text-secondary">
+                              {item.savings}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                      <Text className="text-base leading-6 text-text-brand">
+                        ${item.price}
+                      </Text>
+                      {'popular' in item && item.popular ? (
+                        <View className="absolute right-0 top-0 rounded-bl-lg bg-primary px-2 py-0.5">
+                          <Text className="text-[9px] font-bold leading-3 tracking-[0.45px] text-white">
+                            POPULAR
+                          </Text>
+                        </View>
+                      ) : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Card>
+
+            <Card>
+              <CardTitle>Training Location</CardTitle>
+              <View className="flex-row gap-3">
+                <MaterialCommunityIcons
+                  color={colors.primary}
+                  name="map-marker-outline"
+                  size={20}
+                />
+                <View className="min-w-0 flex-1">
+                  <Text className="text-base leading-6 text-text-brand">
+                    Central Park Tennis Courts
+                  </Text>
+                  <Text className="text-sm leading-5 text-text-muted">
+                    3883 Imperial St, Burnaby, BC
+                  </Text>
+                </View>
+              </View>
+              <Image
+                accessibilityLabel="Map showing Central Park Tennis Courts"
+                className="h-32 w-full rounded-lg"
+                resizeMode="cover"
+                source={require('../../../assets/images/central-park-map.png')}
+              />
+            </Card>
+          </View>
+        </View>
+      </ScrollView>
+
+      <View className="items-center border-t border-divider bg-white/95 px-5 py-4">
+        <View className="w-full max-w-content flex-row gap-3">
+          <Pressable
+            accessibilityRole="button"
+            className="h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary"
+            onPress={onBook}
+            style={({ pressed }) => ({ opacity: pressed ? 0.82 : 1 })}
+          >
+            <Text className="text-base leading-6 text-white">Book training</Text>
+            <Text className="text-sm leading-5 text-white/70">($65/hr)</Text>
+          </Pressable>
+          <Pressable
+            accessibilityLabel="Message Marcus"
+            accessibilityRole="button"
+            className="h-[52px] w-[52px] items-center justify-center rounded-xl bg-ambient"
+            onPress={onMessage}
+          >
+            <MaterialCommunityIcons
+              color={colors.primary}
+              name="message-outline"
+              size={21}
+            />
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+interface CircleIconButtonProps {
+  accessibilityLabel: string;
+  icon: string;
+  onPress: () => void;
+}
+
+function CircleIconButton({
+  accessibilityLabel,
+  icon,
+  onPress,
+}: CircleIconButtonProps) {
+  return (
+    <Pressable
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="button"
+      className="h-10 w-10 items-center justify-center rounded-full bg-white/90"
+      hitSlop={4}
+      onPress={onPress}
+      style={styles.headerButton}
+    >
+      <MaterialCommunityIcons color={colors.primary} name={icon} size={20} />
+    </Pressable>
+  );
+}
+
+function StatCard({
+  icon,
+  label,
+  value,
+}: {
+  icon: string;
+  label: string;
+  value: string;
+}) {
+  return (
+    <View
+      className="flex-1 items-center justify-center rounded-xl bg-surface p-4"
+      style={styles.card}
+    >
+      <View className="mb-1 flex-row items-center gap-1">
+        <MaterialCommunityIcons
+          color={icon === 'star' ? colors.rating : colors.primary}
+          name={icon}
+          size={16}
+        />
+        <Text className="text-base leading-6 text-text-brand">{value}</Text>
+      </View>
+      <Text className="text-sm leading-5 text-text-muted">{label}</Text>
+    </View>
+  );
+}
+
+function Card({ children }: { children: React.ReactNode }) {
+  return (
+    <View className="gap-3 rounded-xl bg-surface p-5" style={styles.card}>
+      {children}
+    </View>
+  );
+}
+
+function CardTitle({ children }: { children: string }) {
+  return <Text className="text-base leading-6 text-text-brand">{children}</Text>;
+}
+
+function InfoColumn({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-1 gap-1 pr-2">
+      <Text className="text-xs font-semibold leading-4 tracking-[0.6px] text-text-subtle">
+        {label}
+      </Text>
+      <Text className="text-sm leading-5 text-text-brand">{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  headerButton: {
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+});
