@@ -2,15 +2,18 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FormField } from '../../../components/common/FormField';
+import { OnboardingButton } from '../../onboarding/components/OnboardingButton';
 import { colors } from '../../../theme/tokens';
 import { UploadRequirementRow } from '../components/UploadRequirementRow';
 
 interface CoachProfileSetupScreenProps {
+  onComplete: () => void;
   onUploadCertificate: () => void;
   onUploadVideo: () => void;
 }
 
 export function CoachProfileSetupScreen({
+  onComplete,
   onUploadCertificate,
   onUploadVideo,
 }: CoachProfileSetupScreenProps) {
@@ -80,6 +83,7 @@ export function CoachProfileSetupScreen({
             value={location}
           />
         </View>
+        <OnboardingButton label="Finish Setup" onPress={onComplete} />
       </View>
     </ScrollView>
   );

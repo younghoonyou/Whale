@@ -14,19 +14,27 @@ import type { CoachSummary } from '../types';
 interface FeaturedCoachCardProps {
   coach: CoachSummary;
   onBook: (coachId: string) => void;
+  onPress: (coachId: string) => void;
 }
 
 export function FeaturedCoachCard({
   coach,
   onBook,
+  onPress,
 }: FeaturedCoachCardProps) {
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(280, width - 56);
 
   return (
-    <View
+    <Pressable
+      accessibilityLabel={`View ${coach.name} profile`}
+      accessibilityRole="button"
       className="overflow-hidden rounded-2xl bg-surface"
-      style={[styles.card, { width: cardWidth }]}
+      onPress={() => onPress(coach.id)}
+      style={({ pressed }) => [
+        styles.card,
+        { width: cardWidth, opacity: pressed ? 0.92 : 1 },
+      ]}
     >
       <View>
         <Image
@@ -114,7 +122,7 @@ export function FeaturedCoachCard({
           </Pressable>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

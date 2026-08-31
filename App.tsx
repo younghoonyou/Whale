@@ -26,6 +26,7 @@ import { PersonalInformationScreen } from './src/features/profile/screens/Person
 import { ProfileScreen } from './src/features/profile/screens/ProfileScreen';
 import { TrainingPreferencesScreen } from './src/features/profile/screens/TrainingPreferencesScreen';
 import { TrainingScreen } from './src/features/training/screens/TrainingScreen';
+import { setUnauthorizedHandler } from './src/utils/api';
 
 import './global.css';
 
@@ -64,6 +65,12 @@ function App() {
 function OnboardingFlow() {
   const [screen, setScreen] = useState<AppScreen>('splash');
   const [selectedRole, setSelectedRole] = useState<OnboardingRole | null>(null);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => setScreen('welcome'));
+
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   useEffect(() => {
     if (screen !== 'splash') {
@@ -113,6 +120,7 @@ function OnboardingFlow() {
   if (screen === 'coach-profile-setup') {
     return (
       <CoachProfileSetupScreen
+        onComplete={() => setScreen('explore')}
         onUploadCertificate={() =>
           showPrototypeMessage('Certificate picker will open here.')
         }
@@ -160,6 +168,7 @@ function OnboardingFlow() {
         onOpenFilters={() =>
           showPrototypeMessage('Coach filters will open here.')
         }
+        onSelectCoach={() => setScreen('coach-detail')}
         onSelectTab={selectLearnerTab}
         onViewAllCoaches={() =>
           showPrototypeMessage('All nearby coaches will open here.')

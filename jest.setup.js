@@ -5,6 +5,33 @@ jest.mock(
   () => 'MaterialCommunityIcons',
 );
 
+jest.mock('react-native-maps', () => {
+  const { View } = require('react-native');
+
+  return {
+    __esModule: true,
+    default: View,
+    Marker: View,
+  };
+});
+
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const store = new Map();
+
+  return {
+    __esModule: true,
+    default: {
+      getItem: jest.fn(async key => store.get(key) ?? null),
+      setItem: jest.fn(async (key, value) => {
+        store.set(key, value);
+      }),
+      removeItem: jest.fn(async key => {
+        store.delete(key);
+      }),
+    },
+  };
+});
+
 jest.mock('react-native-safe-area-context', () => {
   return {
     SafeAreaProvider: ({ children }) => children,
@@ -12,4 +39,3 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   };
 });
-

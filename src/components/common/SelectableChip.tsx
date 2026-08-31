@@ -8,6 +8,7 @@ interface SelectableChipProps {
   isSelected: boolean;
   onPress: () => void;
   iconName?: string;
+  className?: string;
 }
 
 export function SelectableChip({
@@ -15,6 +16,7 @@ export function SelectableChip({
   isSelected,
   onPress,
   iconName,
+  className,
 }: SelectableChipProps) {
   return (
     <Pressable
@@ -25,6 +27,7 @@ export function SelectableChip({
         isSelected
           ? 'border-primary bg-primary'
           : 'border-border-light bg-surface',
+        className,
       ].join(' ')}
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}

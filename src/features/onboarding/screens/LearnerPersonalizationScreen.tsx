@@ -5,6 +5,7 @@ import { FormField } from '../../../components/common/FormField';
 import { SegmentedControl } from '../../../components/common/SegmentedControl';
 import { SelectableChip } from '../../../components/common/SelectableChip';
 import { colors } from '../../../theme/tokens';
+import { OnboardingButton } from '../components/OnboardingButton';
 
 type Sport = 'Fitness' | 'Tennis' | 'Pickleball';
 type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
@@ -66,10 +67,11 @@ export function LearnerPersonalizationScreen({
             <Text className="mb-3 text-xl font-semibold leading-7 text-text-primary">
               Select Your Sports
             </Text>
-            <View className="flex-row flex-wrap gap-3">
+            <View className="flex-row gap-3">
               {sports.map(sport => (
                 <SelectableChip
                   key={sport.label}
+                  className="flex-1"
                   iconName={sport.icon}
                   isSelected={selectedSports.includes(sport.label)}
                   label={sport.label}
@@ -114,6 +116,7 @@ export function LearnerPersonalizationScreen({
             value={location}
           />
         </View>
+        <OnboardingButton label="Finish Setup" onPress={onComplete} />
       </View>
     </ScrollView>
   );

@@ -1,11 +1,12 @@
-import logging
 from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-logger = logging.getLogger(__name__)
+from app.utils.logger import get_logger, log_client_error
+
+logger = get_logger(__name__)
 
 
 class AppError(Exception):
@@ -47,6 +48,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: AppError,
     ) -> JSONResponse:
+        log_client_error(
+            logger,
+            message=exc.message,
+            code=exc.code,
+            status_code=exc.status_code,
+            details=exc.details,
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content=error_payload(
@@ -70,6 +78,13 @@ def register_exception_handlers(app: FastAPI) -> None:
             }
             for error in exc.errors()
         ]
+        log_client_error(
+            logger,
+            message="The request contains invalid data.",
+            code="VALIDATION_ERROR",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            details=details,
+        )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content=error_payload(
@@ -85,7 +100,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: Exception,
     ) -> JSONResponse:
-        logger.exception("Unhandled application error", exc_info=exc)
+        log_client_error(
+            logger,
+            message="An unexpected error occurred.",
+            code="INTERNAL_ERROR",
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            exc=exc,
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=error_payload(

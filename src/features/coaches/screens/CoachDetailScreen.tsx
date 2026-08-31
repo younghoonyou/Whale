@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import MapView, { Marker } from 'react-native-maps';
 
 import { colors, layout } from '../../../theme/tokens';
 
@@ -28,6 +29,13 @@ const packages = [
 ] as const;
 
 const specialties = ['Forehand', 'Backhand', 'Match Strategy', 'Footwork'];
+
+const trainingLocation = {
+  latitude: 49.226559,
+  longitude: -123.018854,
+  latitudeDelta: 0.008,
+  longitudeDelta: 0.008,
+};
 
 export function CoachDetailScreen({
   onBack,
@@ -236,12 +244,20 @@ export function CoachDetailScreen({
                   </Text>
                 </View>
               </View>
-              <Image
-                accessibilityLabel="Map showing Central Park Tennis Courts"
-                className="h-32 w-full rounded-lg"
-                resizeMode="cover"
-                source={require('../../../assets/images/central-park-map.png')}
-              />
+              <View className="h-32 w-full overflow-hidden rounded-lg">
+                <MapView
+                  accessibilityLabel="Map showing Central Park Tennis Courts"
+                  initialRegion={trainingLocation}
+                  mapType="standard"
+                  style={styles.map}
+                >
+                  <Marker
+                    coordinate={trainingLocation}
+                    description="3883 Imperial St, Burnaby, BC"
+                    title="Central Park Tennis Courts"
+                  />
+                </MapView>
+              </View>
             </Card>
           </View>
         </View>
@@ -352,6 +368,13 @@ function InfoColumn({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  map: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+  },
   card: {
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },

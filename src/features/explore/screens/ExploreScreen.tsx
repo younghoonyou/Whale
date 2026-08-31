@@ -97,6 +97,7 @@ interface ExploreScreenProps {
   onChangeLocation: () => void;
   onOpenFilters: () => void;
   onJoinSession: (sessionId: string) => void;
+  onSelectCoach: (coachId: string) => void;
   onSelectTab: (tab: LearnerTab) => void;
   onViewAllCoaches: () => void;
   onViewAllSessions: () => void;
@@ -109,12 +110,12 @@ export function ExploreScreen({
   onChangeLocation,
   onOpenFilters,
   onJoinSession,
+  onSelectCoach,
   onSelectTab,
   onViewAllCoaches,
   onViewAllSessions,
 }: ExploreScreenProps) {
-  const [selectedFilter, setSelectedFilter] =
-    useState<ExploreFilter>('Tennis');
+  const [selectedFilter, setSelectedFilter] = useState<ExploreFilter>('Tennis');
   const [search, setSearch] = useState('');
 
   return (
@@ -126,121 +127,125 @@ export function ExploreScreen({
         showsVerticalScrollIndicator={false}
       >
         <View className="w-full max-w-content gap-6 px-5">
-        <View className="gap-2">
-          <Text
-            accessibilityRole="header"
-            className="text-2xl font-bold leading-8 tracking-[-0.24px] text-text-brand"
-          >
-            Good afternoon, {firstName}
-          </Text>
-          <Pressable
-            accessibilityLabel={`Current location: ${location}`}
-            accessibilityRole="button"
-            className="min-h-6 self-start flex-row items-center gap-2"
-            onPress={onChangeLocation}
-          >
-            <MaterialCommunityIcons
-              color={colors.textMuted}
-              name="map-marker-outline"
-              size={17}
-            />
-            <Text className="text-sm font-medium leading-5 text-text-muted">
-              {location}
+          <View className="gap-2">
+            <Text
+              accessibilityRole="header"
+              className="text-2xl font-bold leading-8 tracking-[-0.24px] text-text-brand"
+            >
+              Good afternoon, {firstName}
             </Text>
-            <MaterialCommunityIcons
-              color={colors.textMuted}
-              name="chevron-down"
-              size={17}
-            />
-          </Pressable>
-        </View>
+            <Pressable
+              accessibilityLabel={`Current location: ${location}`}
+              accessibilityRole="button"
+              className="min-h-6 self-start flex-row items-center gap-2"
+              onPress={onChangeLocation}
+            >
+              <MaterialCommunityIcons
+                color={colors.textMuted}
+                name="map-marker-outline"
+                size={17}
+              />
+              <Text className="text-sm font-medium leading-5 text-text-muted">
+                {location}
+              </Text>
+              <MaterialCommunityIcons
+                color={colors.textMuted}
+                name="chevron-down"
+                size={17}
+              />
+            </Pressable>
+          </View>
 
-        <View className="min-h-[52px] flex-row items-center rounded-xl border border-border-strong bg-surface px-4">
-          <MaterialCommunityIcons
-            color={colors.placeholder}
-            name="magnify"
-            size={20}
-          />
-          <TextInput
-            accessibilityLabel="Search coaches, sports, or skills"
-            className="mx-3 flex-1 p-0 text-base text-text-primary"
-            onChangeText={setSearch}
-            placeholder="Search coaches, sports, or skills"
-            placeholderTextColor={colors.borderLight}
-            returnKeyType="search"
-            value={search}
-          />
-          <Pressable
-            accessibilityLabel="Open filters"
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={onOpenFilters}
-          >
+          <View className="min-h-[52px] flex-row items-center rounded-xl border border-border-strong bg-surface px-4">
             <MaterialCommunityIcons
-              color={colors.primary}
-              name="tune-variant"
+              color={colors.placeholder}
+              name="magnify"
               size={20}
             />
-          </Pressable>
-        </View>
-
-        <ScrollView
-          horizontal
-          contentContainerClassName="gap-3"
-          showsHorizontalScrollIndicator={false}
-        >
-          {filters.map(filter => (
-            <SelectableChip
-              key={filter}
-              isSelected={selectedFilter === filter}
-              label={filter}
-              onPress={() => setSelectedFilter(filter)}
+            <TextInput
+              accessibilityLabel="Search coaches, sports, or skills"
+              className="mx-3 flex-1 p-0 text-base text-text-primary"
+              onChangeText={setSearch}
+              placeholder="Search coaches, sports, or skills"
+              placeholderTextColor={colors.borderLight}
+              returnKeyType="search"
+              value={search}
             />
-          ))}
-        </ScrollView>
-
-        <View className="gap-4">
-          <SectionHeader
-            title="Coaches near you"
-            onViewAll={onViewAllCoaches}
-          />
-          <FlatList
-            data={featuredCoaches}
-            horizontal
-            ItemSeparatorComponent={HorizontalGap}
-            keyExtractor={coach => coach.id}
-            renderItem={({ item }) => (
-              <FeaturedCoachCard coach={item} onBook={onBookCoach} />
-            )}
-            showsHorizontalScrollIndicator={false}
-          />
-        </View>
-
-        <View className="gap-4 pb-8">
-          <SectionHeader title="Top-rated coaches" />
-          <View className="gap-4">
-            {topRatedCoaches.map(coach => (
-              <CompactCoachCard key={coach.id} coach={coach} />
-            ))}
+            <Pressable
+              accessibilityLabel="Open filters"
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={onOpenFilters}
+            >
+              <MaterialCommunityIcons
+                color={colors.primary}
+                name="tune-variant"
+                size={20}
+              />
+            </Pressable>
           </View>
-        </View>
 
-        <View className="gap-4">
-          <SectionHeader
-            title="Group Sessions"
-            onViewAll={onViewAllSessions}
-          />
-          <FlatList
-            data={groupSessions}
+          <ScrollView
             horizontal
-            ItemSeparatorComponent={HorizontalGap}
-            keyExtractor={session => session.id}
-            renderItem={({ item }) => (
-              <GroupSessionCard session={item} onJoin={onJoinSession} />
-            )}
+            contentContainerClassName="gap-3"
             showsHorizontalScrollIndicator={false}
-          />
-        </View>
+          >
+            {filters.map(filter => (
+              <SelectableChip
+                key={filter}
+                isSelected={selectedFilter === filter}
+                label={filter}
+                onPress={() => setSelectedFilter(filter)}
+              />
+            ))}
+          </ScrollView>
+
+          <View className="gap-4">
+            <SectionHeader
+              title="Coaches near you"
+              onViewAll={onViewAllCoaches}
+            />
+            <FlatList
+              data={featuredCoaches}
+              horizontal
+              ItemSeparatorComponent={HorizontalGap}
+              keyExtractor={coach => coach.id}
+              renderItem={({ item }) => (
+                <FeaturedCoachCard
+                  coach={item}
+                  onBook={onBookCoach}
+                  onPress={onSelectCoach}
+                />
+              )}
+              showsHorizontalScrollIndicator={false}
+            />
+          </View>
+
+          <View className="gap-4 pb-8">
+            <SectionHeader title="Top-rated coaches" />
+            <View className="gap-4">
+              {topRatedCoaches.map(coach => (
+                <CompactCoachCard key={coach.id} coach={coach} />
+              ))}
+            </View>
+          </View>
+
+          <View className="gap-4">
+            <SectionHeader
+              title="Group Sessions"
+              onViewAll={onViewAllSessions}
+            />
+            <FlatList
+              data={groupSessions}
+              horizontal
+              ItemSeparatorComponent={HorizontalGap}
+              keyExtractor={session => session.id}
+              renderItem={({ item }) => (
+                <GroupSessionCard session={item} onJoin={onJoinSession} />
+              )}
+              showsHorizontalScrollIndicator={false}
+            />
+          </View>
         </View>
       </ScrollView>
       <LearnerTabBar activeTab="explore" onSelectTab={onSelectTab} />
