@@ -1,3 +1,4 @@
+import type { ImageSourcePropType } from 'react-native';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -9,7 +10,7 @@ interface FavoriteCoachCardProps {
   rating: number;
   sport: string;
   location: string;
-  image: number;
+  image: ImageSourcePropType;
   badge: 'VERIFIED COACH' | 'NEW';
   onPress: () => void;
   onRemoveFavorite: () => void;
@@ -32,10 +33,7 @@ export function FavoriteCoachCard({
       accessibilityRole="button"
       className="overflow-hidden rounded-xl bg-surface"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        { opacity: pressed ? 0.86 : 1 },
-      ]}
+      style={({ pressed }) => [styles.card, { opacity: pressed ? 0.86 : 1 }]}
     >
       <View>
         <Image
@@ -65,9 +63,7 @@ export function FavoriteCoachCard({
           <Text
             className={[
               'text-xs font-bold leading-4 tracking-[0.6px]',
-              badge === 'VERIFIED COACH'
-                ? 'text-white'
-                : 'text-text-primary',
+              badge === 'VERIFIED COACH' ? 'text-white' : 'text-text-primary',
             ].join(' ')}
           >
             {badge}
@@ -86,11 +82,7 @@ export function FavoriteCoachCard({
             </Text>
           </View>
           <View className="flex-row items-center gap-1">
-            <MaterialCommunityIcons
-              color={colors.link}
-              name="star"
-              size={17}
-            />
+            <MaterialCommunityIcons color={colors.link} name="star" size={17} />
             <Text className="text-sm font-medium leading-5 text-text-muted">
               {rating.toFixed(1)}
             </Text>

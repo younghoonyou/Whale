@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { useLocalState } from '../../../state/LocalData';
 import { FormField } from '../../../components/common/FormField';
 import { TaskHeader } from '../../../components/navigation/TaskHeader';
 import { colors } from '../../../theme/tokens';
@@ -22,13 +23,20 @@ interface PersonalInformationScreenProps {
 
 export function PersonalInformationScreen({
   onBack,
-  onEditPhoto,
   onSave,
 }: PersonalInformationScreenProps) {
-  const [fullName, setFullName] = useState('Alexia Morgan');
-  const [email, setEmail] = useState('alexia.morgan@example.com');
-  const [phone, setPhone] = useState('+1 (555) 019-2834');
-  const [birthDate, setBirthDate] = useState('08/15/1992');
+  const [saved, setSaved] = useLocalState('personal', {
+    fullName: 'Hoon Yu',
+    email: '',
+    phone: '',
+    birthDate: '',
+  });
+  const [photo, setPhoto] = useLocalState('photo', 0);
+  const [error, setError] = useState('');
+  const [fullName, setFullName] = useState(saved.fullName);
+  const [email, setEmail] = useState(saved.email);
+  const [phone, setPhone] = useState(saved.phone);
+  const [birthDate, setBirthDate] = useState(saved.birthDate);
 
   return (
     <KeyboardAvoidingView
@@ -48,13 +56,17 @@ export function PersonalInformationScreen({
               <Image
                 accessibilityLabel="Alexia Morgan"
                 className="h-24 w-24 rounded-full"
-                source={require('../../../assets/images/profile-personal-info.png')}
+                source={
+                  photo === 1
+                    ? require('../../../assets/images/profile-personal-info.png')
+                    : require('../../../assets/images/profile-hoon.png')
+                }
               />
               <Pressable
                 accessibilityLabel="Edit profile picture"
                 accessibilityRole="button"
                 className="absolute bottom-0 left-0 right-0 items-center bg-primary/80 py-1"
-                onPress={onEditPhoto}
+                onPress={() => setPhoto(current => (current === 0 ? 1 : 0))}
               >
                 <MaterialCommunityIcons
                   color={colors.surface}
@@ -69,6 +81,7 @@ export function PersonalInformationScreen({
             </Text>
           </View>
 
+          {error ? <Text accessibilityRole="alert">{error}</Text> : null}
           <View className="gap-6">
             <FormField
               iconName="account-outline"
@@ -122,7 +135,26 @@ export function PersonalInformationScreen({
         <Pressable
           accessibilityRole="button"
           className="min-h-[52px] flex-[2] flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4"
-          onPress={onSave}
+          onPress={() => {
+            if (
+              !fullName.trim() ||
+              (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+            ) {
+              setError('Enter your name and a valid email address.');
+              return;
+            }
+            if (birthDate && !/^\d{2}\/\d{2}\/\d{4}$/.test(birthDate)) {
+              setError('Use MM/DD/YYYY for your date of birth.');
+              return;
+            }
+            setSaved({
+              fullName: fullName.trim(),
+              email: email.trim(),
+              phone,
+              birthDate,
+            });
+            onSave();
+          }}
         >
           <Text className="text-sm font-medium leading-5 text-white">
             Save Changes

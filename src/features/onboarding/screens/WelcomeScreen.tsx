@@ -49,14 +49,17 @@ export function WelcomeScreen({
               Find the right coach for your game.
             </Text>
             <Text className="max-w-[310px] text-center text-base leading-6 text-text-muted">
-              Train with verified coaches near you, one session at a time.
+              Explore sample coaches and plan your training. This preview saves
+              data on this device. Live bookings and account sign-in are
+              unavailable.
             </Text>
           </View>
 
           <View className="gap-4">
             <OnboardingButton label="Get started" onPress={onGetStarted} />
             <OnboardingButton
-              label="Log in"
+              label="Log in (unavailable)"
+              disabled
               onPress={onLogin}
               variant="outline"
             />
@@ -103,6 +106,8 @@ function SocialButton({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      disabled
+      accessibilityState={{ disabled: true }}
       className="h-12 flex-1 items-center justify-center rounded-lg border border-border-light bg-surface"
       onPress={onPress}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}

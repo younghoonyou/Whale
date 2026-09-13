@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useLocalState } from '../../../state/LocalData';
 import { FormField } from '../../../components/common/FormField';
 import { OnboardingButton } from '../../onboarding/components/OnboardingButton';
 import { colors } from '../../../theme/tokens';
@@ -17,8 +17,8 @@ export function CoachProfileSetupScreen({
   onUploadCertificate,
   onUploadVideo,
 }: CoachProfileSetupScreenProps) {
-  const [sessionFee, setSessionFee] = useState('');
-  const [location, setLocation] = useState('');
+  const [sessionFee, setSessionFee] = useLocalState('coach-fee', '');
+  const [location, setLocation] = useLocalState('coach-location', '');
 
   return (
     <ScrollView
@@ -36,7 +36,7 @@ export function CoachProfileSetupScreen({
             Setup Profile
           </Text>
           <Text className="text-base leading-6 text-text-muted">
-            Step 2: Qualifications &amp; Logistics
+            Draft profile · coach verification is not available yet
           </Text>
         </View>
 
@@ -46,13 +46,15 @@ export function CoachProfileSetupScreen({
           </Text>
           <View className="gap-2">
             <UploadRequirementRow
-              detail="PDF, JPG up to 5MB"
+              disabled
+              detail="File uploads are not connected"
               iconName="file-document-outline"
               onPress={onUploadCertificate}
               title="Submit Certificate"
             />
             <UploadRequirementRow
-              detail="MP4 up to 50MB"
+              disabled
+              detail="Video uploads are not connected"
               iconName="video-outline"
               onPress={onUploadVideo}
               title="Upload Playing Video"
@@ -60,10 +62,7 @@ export function CoachProfileSetupScreen({
           </View>
         </View>
 
-        <View
-          className="gap-6 rounded-xl bg-surface p-5"
-          style={styles.card}
-        >
+        <View className="gap-6 rounded-xl bg-surface p-5" style={styles.card}>
           <Text className="text-xl font-semibold leading-7 text-text-brand">
             Training Logistics
           </Text>
@@ -83,7 +82,7 @@ export function CoachProfileSetupScreen({
             value={location}
           />
         </View>
-        <OnboardingButton label="Finish Setup" onPress={onComplete} />
+        <OnboardingButton label="Save draft and explore" onPress={onComplete} />
       </View>
     </ScrollView>
   );

@@ -9,6 +9,7 @@ export interface SettingItem {
   description?: string;
   icon: string;
   destructive?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 }
 
@@ -17,19 +18,15 @@ interface SettingsGroupProps {
   compact?: boolean;
 }
 
-export function SettingsGroup({
-  items,
-  compact = false,
-}: SettingsGroupProps) {
+export function SettingsGroup({ items, compact = false }: SettingsGroupProps) {
   return (
-    <View
-      className="overflow-hidden rounded-xl bg-surface"
-      style={styles.card}
-    >
+    <View className="overflow-hidden rounded-xl bg-surface" style={styles.card}>
       {items.map((item, index) => (
         <Pressable
           key={item.id}
           accessibilityRole="button"
+          disabled={item.disabled}
+          accessibilityState={{ disabled: Boolean(item.disabled) }}
           className={[
             'min-h-14 flex-row items-center gap-3 px-4 py-3',
             index < items.length - 1 ? 'border-b border-divider' : '',
@@ -43,8 +40,8 @@ export function SettingsGroup({
               item.destructive
                 ? 'bg-warning-surface/30'
                 : compact
-                  ? ''
-                  : 'bg-icon-surface',
+                ? ''
+                : 'bg-icon-surface',
             ].join(' ')}
           >
             <MaterialCommunityIcons

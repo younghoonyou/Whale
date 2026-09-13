@@ -21,7 +21,7 @@ export function AccountSettingsScreen({
     {
       id: 'password',
       label: 'Change Password',
-      description: 'Update your security credentials',
+      description: 'Update your six-digit app password',
       icon: 'lock',
       onPress: () => onOpenItem('Change Password'),
     },
@@ -43,8 +43,8 @@ export function AccountSettingsScreen({
   const destructiveItems: SettingItem[] = [
     {
       id: 'delete',
-      label: 'Delete Account',
-      description: 'Permanently remove your data',
+      label: 'Delete Local Data',
+      description: 'Clear data saved on this device',
       icon: 'delete-forever',
       destructive: true,
       onPress: onDeleteAccount,

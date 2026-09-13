@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { useLocalState } from '../../../state/LocalData';
+import { coaches } from '../../../state/catalog';
 import { SelectableChip } from '../../../components/common/SelectableChip';
 import {
   LearnerTabBar,
@@ -21,45 +23,21 @@ type InboxFilter = 'All Messages' | 'Unread' | 'Archived';
 
 interface InboxScreenProps {
   onSelectTab: (tab: LearnerTab) => void;
-  onOpenThread: () => void;
+  onOpenThread: (name: string) => void;
   onSearch: () => void;
   onNotifications: () => void;
 }
 
 const filters: InboxFilter[] = ['All Messages', 'Unread', 'Archived'];
 
-const threads = [
-  {
-    id: 'daniel',
-    name: 'Daniel Park',
-    preview: 'Sure, Court 3 works for me.',
-    time: '2m ago',
-    unread: true,
-    image: require('../../../assets/images/inbox-daniel.png'),
-  },
-  {
-    id: 'support',
-    name: 'Whale Support',
-    preview: 'Your coach verification has been approved.',
-    time: '1h ago',
-    icon: 'face-agent',
-  },
-  {
-    id: 'emma',
-    name: 'Emma Roberts',
-    preview: "Great session today! Don't forget your stretches.",
-    time: 'Yesterday',
-    image: require('../../../assets/images/inbox-emma.png'),
-  },
-  {
-    id: 'receipt',
-    name: 'Payment Receipt',
-    preview: 'Receipt for booking with Coach Daniel.',
-    time: 'Tue',
-    icon: 'cash-multiple',
-    ambient: true,
-  },
-];
+const threads = coaches.map(coach => ({
+  id: coach.id,
+  name: coach.name,
+  preview: 'Open local conversation drafts',
+  time: '',
+  unread: false,
+  image: coach.image as number,
+}));
 
 export function InboxScreen({
   onSelectTab,
@@ -68,12 +46,12 @@ export function InboxScreen({
   onNotifications,
 }: InboxScreenProps) {
   const [filter, setFilter] = useState<InboxFilter>('All Messages');
-  const visibleThreads =
+  const [archived] = useLocalState<string[]>('archived', []);
+  const visibleThreads = threads.filter(thread =>
     filter === 'Unread'
-      ? threads.filter(thread => thread.unread)
-      : filter === 'Archived'
-        ? []
-        : threads;
+      ? false
+      : archived.includes(thread.name) === (filter === 'Archived'),
+  );
 
   return (
     <View className="flex-1 bg-background">
@@ -109,11 +87,14 @@ export function InboxScreen({
             ))}
           </ScrollView>
           <View className="gap-4">
+            {!visibleThreads.length ? (
+              <Text>No conversations in this view.</Text>
+            ) : null}
             {visibleThreads.map(thread => (
               <MessageThread
                 key={thread.id}
                 {...thread}
-                onPress={thread.id === 'daniel' ? onOpenThread : undefined}
+                onPress={() => onOpenThread(thread.name)}
               />
             ))}
           </View>
@@ -205,9 +186,7 @@ function MessageThread({
         <Text
           className={[
             'text-base leading-6',
-            unread
-              ? 'font-semibold text-text-primary'
-              : 'text-text-muted',
+            unread ? 'font-semibold text-text-primary' : 'text-text-muted',
           ].join(' ')}
           numberOfLines={2}
         >

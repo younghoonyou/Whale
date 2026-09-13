@@ -39,3 +39,21 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   };
 });
+
+jest.mock('react-native-keychain', () => {
+  let record = false;
+  return {
+    ACCESSIBLE: {
+      WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WhenUnlockedThisDeviceOnly',
+    },
+    getGenericPassword: jest.fn(async () => record),
+    setGenericPassword: jest.fn(async (username, password, options) => {
+      record = { username, password, service: options.service };
+      return { service: options.service, storage: 'test' };
+    }),
+    resetGenericPassword: jest.fn(async () => {
+      record = false;
+      return true;
+    }),
+  };
+});

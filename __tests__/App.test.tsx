@@ -11,9 +11,25 @@ jest.useFakeTimers();
 test('moves through the onboarding screens and enables role selection', async () => {
   let renderer: ReactTestRenderer.ReactTestRenderer;
 
-  await ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(<App />);
   });
+
+  async function press(label: string) {
+    await ReactTestRenderer.act(async () => {
+      await renderer!.root
+        .findAllByProps({ accessibilityLabel: label })[0]
+        .props.onPress();
+    });
+  }
+  for (const digit of '123456') {
+    await press(`Digit ${digit}`);
+  }
+  await press('Continue');
+  for (const digit of '123456') {
+    await press(`Digit ${digit}`);
+  }
+  await press('Save password');
 
   expect(JSON.stringify(renderer!.toJSON())).toContain('Whale');
 
@@ -50,7 +66,5 @@ test('moves through the onboarding screens and enables role selection', async ()
     continueButton.props.onPress();
   });
 
-  expect(JSON.stringify(renderer!.toJSON())).toContain(
-    'Personalize Your Path',
-  );
+  expect(JSON.stringify(renderer!.toJSON())).toContain('Personalize Your Path');
 });

@@ -9,9 +9,11 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { groupSessions } from '../../../state/catalog';
 import { colors, layout } from '../../../theme/tokens';
 
 interface GroupSessionDetailScreenProps {
+  sessionId: string;
   onBack: () => void;
   onJoin: () => void;
   onViewCoach: () => void;
@@ -25,10 +27,13 @@ const participants = [
 ];
 
 export function GroupSessionDetailScreen({
+  sessionId,
   onBack,
   onJoin,
   onViewCoach,
 }: GroupSessionDetailScreenProps) {
+  const session =
+    groupSessions.find(item => item.id === sessionId) ?? groupSessions[0];
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, layout.maxContentWidth);
   const heroHeight = contentWidth * (256 / 390);
@@ -86,11 +91,11 @@ export function GroupSessionDetailScreen({
                 accessibilityRole="header"
                 className="text-[32px] font-bold leading-10 tracking-[-0.64px] text-text-brand"
               >
-                Intermediate Tennis{'\n'}Drills
+                {session.title}
               </Text>
               <DetailRow
                 icon="calendar-month-outline"
-                text="Saturday, 10:00 AM - 11:30 AM"
+                text={session.schedule}
               />
               <DetailRow
                 icon="map-marker-outline"
@@ -99,7 +104,7 @@ export function GroupSessionDetailScreen({
             </View>
 
             <Pressable
-              accessibilityLabel="View Coach Sarah Miller's profile"
+              accessibilityLabel={`View ${session.coachName}`}
               accessibilityRole="button"
               className="flex-row items-center gap-4 rounded-xl bg-surface p-4"
               onPress={onViewCoach}
@@ -115,7 +120,7 @@ export function GroupSessionDetailScreen({
               />
               <View className="min-w-0 flex-1">
                 <Text className="text-xl font-semibold leading-7 text-text-brand">
-                  Coach Sarah{'\n'}Miller
+                  {session.coachName}
                 </Text>
                 <View className="flex-row flex-wrap items-center gap-1">
                   <MaterialCommunityIcons
@@ -144,11 +149,11 @@ export function GroupSessionDetailScreen({
                 About this session
               </Text>
               <Text className="text-base leading-[26px] text-text-muted">
-                Focus on improving your baseline consistency and approach shots. This
-                90-minute clinic is designed for players who have a grasp of the
-                fundamentals and are looking to increase rally tolerance and tactical
-                awareness. Expect high-intensity feeding drills followed by situational
-                match play points.
+                Focus on improving your baseline consistency and approach shots.
+                This 90-minute clinic is designed for players who have a grasp
+                of the fundamentals and are looking to increase rally tolerance
+                and tactical awareness. Expect high-intensity feeding drills
+                followed by situational match play points.
               </Text>
             </View>
 
@@ -159,7 +164,7 @@ export function GroupSessionDetailScreen({
                     Availability
                   </Text>
                   <Text className="text-sm font-medium leading-5 text-text-muted">
-                    12 seats total, 3 seats left
+                    {session.seatsLeft} seats left
                   </Text>
                 </View>
                 <View className="rounded-lg bg-ambient px-2 py-1">
@@ -195,7 +200,9 @@ export function GroupSessionDetailScreen({
                     />
                   ))}
                   <View className="-ml-3 h-10 w-10 items-center justify-center rounded-full border-2 border-subtle bg-icon-surface">
-                    <Text className="text-xs leading-4 text-text-muted">+5</Text>
+                    <Text className="text-xs leading-4 text-text-muted">
+                      +5
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -207,13 +214,15 @@ export function GroupSessionDetailScreen({
       <View className="items-center border-t border-divider bg-white px-5 py-4">
         <View className="w-full max-w-content flex-row items-center gap-5">
           <View>
-            <Text className="text-xs leading-4 text-text-subtle">Price per person</Text>
+            <Text className="text-xs leading-4 text-text-subtle">
+              Price per person
+            </Text>
             <Text className="text-[32px] font-bold leading-10 tracking-[-0.64px] text-text-brand">
-              $45
+              ${session.pricePerPerson}
             </Text>
           </View>
           <Pressable
-            accessibilityLabel="Join session for $45"
+            accessibilityLabel={`Join session for $${session.pricePerPerson}`}
             accessibilityRole="button"
             className="h-[52px] flex-1 items-center justify-center rounded-xl bg-primary"
             onPress={onJoin}
@@ -223,7 +232,7 @@ export function GroupSessionDetailScreen({
             ]}
           >
             <Text className="text-xl font-semibold leading-7 text-white">
-              Join Session
+              Plan Session
             </Text>
           </Pressable>
         </View>

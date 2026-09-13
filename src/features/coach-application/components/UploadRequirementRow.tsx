@@ -8,6 +8,7 @@ interface UploadRequirementRowProps {
   detail: string;
   iconName: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 export function UploadRequirementRow({
@@ -15,11 +16,14 @@ export function UploadRequirementRow({
   detail,
   iconName,
   onPress,
+  disabled = false,
 }: UploadRequirementRowProps) {
   return (
     <Pressable
       accessibilityLabel={`${title}. ${detail}. Pending`}
       accessibilityRole="button"
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       className="min-h-[84px] w-full flex-row items-center justify-between rounded-xl bg-surface p-4"
       onPress={onPress}
       style={({ pressed }) => [styles.card, { opacity: pressed ? 0.78 : 1 }]}
@@ -43,7 +47,7 @@ export function UploadRequirementRow({
       <View className="flex-row items-center gap-2">
         <View className="rounded-full bg-icon-surface px-2 py-1">
           <Text className="text-xs font-bold leading-4 text-text-muted">
-            PENDING
+            {disabled ? 'UNAVAILABLE' : 'PENDING'}
           </Text>
         </View>
         <MaterialCommunityIcons

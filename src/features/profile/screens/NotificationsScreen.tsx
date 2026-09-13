@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { useLocalState } from '../../../state/LocalData';
 import { TaskHeader } from '../../../components/navigation/TaskHeader';
 import { colors } from '../../../theme/tokens';
 
@@ -12,7 +13,9 @@ interface NotificationsScreenProps {
 type NotificationKey = 'messages' | 'bookings' | 'promotions' | 'updates';
 
 export function NotificationsScreen({ onBack }: NotificationsScreenProps) {
-  const [settings, setSettings] = useState<Record<NotificationKey, boolean>>({
+  const [settings, setSettings] = useLocalState<
+    Record<NotificationKey, boolean>
+  >('notifications', {
     messages: true,
     bookings: true,
     promotions: false,
@@ -124,19 +127,13 @@ function NotificationRow({
           ambient ? 'bg-accent/50' : 'bg-primary/10',
         ].join(' ')}
       >
-        <MaterialCommunityIcons
-          color={colors.primary}
-          name={icon}
-          size={22}
-        />
+        <MaterialCommunityIcons color={colors.primary} name={icon} size={22} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className="text-sm font-semibold leading-5 text-text-primary">
           {label}
         </Text>
-        <Text className="text-xs leading-4 text-text-muted">
-          {description}
-        </Text>
+        <Text className="text-xs leading-4 text-text-muted">{description}</Text>
       </View>
       <Switch
         accessibilityLabel={label}

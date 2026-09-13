@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useLocalState } from '../../../state/LocalData';
 import { FormField } from '../../../components/common/FormField';
 import { SegmentedControl } from '../../../components/common/SegmentedControl';
 import { SelectableChip } from '../../../components/common/SelectableChip';
@@ -28,7 +29,24 @@ export function LearnerPersonalizationScreen({
   const [selectedSports, setSelectedSports] = useState<Sport[]>(['Fitness']);
   const [skillLevel, setSkillLevel] = useState<SkillLevel>('Beginner');
   const [objective, setObjective] = useState('');
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useLocalState('location', '');
+  const [, setPreferences] = useLocalState('preferences', {
+    sports: [] as string[],
+    levels: {} as Record<string, SkillLevel>,
+    availability: [] as string[],
+  });
+  const [, setGoal] = useLocalState('objective', '');
+  const complete = () => {
+    setPreferences({
+      sports: selectedSports,
+      levels: Object.fromEntries(
+        selectedSports.map(sport => [sport, skillLevel]),
+      ),
+      availability: [],
+    });
+    setGoal(objective);
+    onComplete();
+  };
 
   const toggleSport = (sport: Sport) => {
     setSelectedSports(current =>
@@ -110,13 +128,13 @@ export function LearnerPersonalizationScreen({
             iconName="map-marker-outline"
             label="Preferred Training Location"
             onChangeText={setLocation}
-            onSubmitEditing={onComplete}
+            onSubmitEditing={complete}
             placeholder="City, Neighborhood, or Zip Code"
             returnKeyType="done"
             value={location}
           />
         </View>
-        <OnboardingButton label="Finish Setup" onPress={onComplete} />
+        <OnboardingButton label="Finish Setup" onPress={complete} />
       </View>
     </ScrollView>
   );

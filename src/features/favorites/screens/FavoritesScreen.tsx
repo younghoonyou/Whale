@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
+import { useLocalState } from '../../../state/LocalData';
+import { coaches } from '../../../state/catalog';
 import { SelectableChip } from '../../../components/common/SelectableChip';
 import {
   LearnerTabBar,
@@ -13,35 +15,19 @@ type SportFilter = 'All' | 'Fitness' | 'Tennis' | 'Pickleball';
 
 interface FavoritesScreenProps {
   onSelectTab: (tab: LearnerTab) => void;
-  onOpenCoach: () => void;
+  onOpenCoach: (id: string) => void;
   onSearch: () => void;
   onNotifications: () => void;
 }
 
 const filters: SportFilter[] = ['All', 'Fitness', 'Tennis', 'Pickleball'];
 
-const initialCoaches = [
-  {
-    id: 'marcus',
-    name: 'Marcus Vance',
-    description: 'Elite Strength & Conditioning',
-    rating: 4.9,
-    sport: 'Fitness',
-    location: 'Downtown Gym',
-    image: require('../../../assets/images/favorite-marcus.png'),
-    badge: 'VERIFIED COACH' as const,
-  },
-  {
-    id: 'elena',
-    name: 'Elena Rossi',
-    description: 'Professional Tennis Instructor',
-    rating: 5,
-    sport: 'Tennis',
-    location: 'Westside Club',
-    image: require('../../../assets/images/favorite-elena.png'),
-    badge: 'NEW' as const,
-  },
-];
+const initialCoaches = coaches.map(coach => ({
+  ...coach,
+  sport: 'Tennis',
+  location: 'Burnaby, BC',
+  badge: coach.badge === 'NEW' ? ('NEW' as const) : ('VERIFIED COACH' as const),
+}));
 
 export function FavoritesScreen({
   onSelectTab,
@@ -50,8 +36,9 @@ export function FavoritesScreen({
   onNotifications,
 }: FavoritesScreenProps) {
   const [selectedFilter, setSelectedFilter] = useState<SportFilter>('All');
-  const [favoriteIds, setFavoriteIds] = useState(() =>
-    initialCoaches.map(coach => coach.id),
+  const [favoriteIds, setFavoriteIds] = useLocalState<string[]>(
+    'favorites',
+    [],
   );
 
   const visibleCoaches = initialCoaches.filter(
@@ -88,11 +75,16 @@ export function FavoritesScreen({
             ))}
           </ScrollView>
           <View className="gap-4">
+            {!visibleCoaches.length ? (
+              <Text>
+                No favorites yet. Save coaches using the heart on their profile.
+              </Text>
+            ) : null}
             {visibleCoaches.map(coach => (
               <FavoriteCoachCard
                 key={coach.id}
                 {...coach}
-                onPress={onOpenCoach}
+                onPress={() => onOpenCoach(coach.id)}
                 onRemoveFavorite={() =>
                   setFavoriteIds(current =>
                     current.filter(id => id !== coach.id),

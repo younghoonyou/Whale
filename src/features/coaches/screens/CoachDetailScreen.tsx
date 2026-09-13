@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Image,
   ImageBackground,
   Pressable,
   ScrollView,
@@ -12,19 +11,28 @@ import {
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MapView, { Marker } from 'react-native-maps';
 
+import { useLocalState } from '../../../state/LocalData';
+import { coaches } from '../../../state/catalog';
 import { colors, layout } from '../../../theme/tokens';
 
 type PackageId = 'single' | 'five' | 'ten';
 
 interface CoachDetailScreenProps {
   onBack: () => void;
-  onBook: () => void;
+  coachId: string;
+  onBook: (label: string, price: number) => void;
   onMessage: () => void;
 }
 
 const packages = [
   { id: 'single', label: '1 session', price: 65 },
-  { id: 'five', label: '5 sessions', price: 310, savings: 'Save $15', popular: true },
+  {
+    id: 'five',
+    label: '5 sessions',
+    price: 310,
+    savings: 'Save $15',
+    popular: true,
+  },
   { id: 'ten', label: '10 sessions', price: 600, savings: 'Save $50' },
 ] as const;
 
@@ -39,13 +47,28 @@ const trainingLocation = {
 
 export function CoachDetailScreen({
   onBack,
+  coachId,
   onBook,
   onMessage,
 }: CoachDetailScreenProps) {
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, layout.maxContentWidth);
   const heroHeight = Math.min(400, contentWidth * (400 / 390));
-  const [isFavorite, setIsFavorite] = useState(false);
+  const coach = coaches.find(item => item.id === coachId) ?? coaches[0];
+  const [favoriteIds, setFavoriteIds] = useLocalState<string[]>(
+    'favorites',
+    [],
+  );
+  const isFavorite = favoriteIds.includes(coach.id);
+  const coachPackages = packages.map(item => ({
+    ...item,
+    price:
+      item.id === 'single'
+        ? coach.hourlyRate
+        : item.id === 'five'
+        ? coach.hourlyRate * 5 - 15
+        : coach.hourlyRate * 10 - 50,
+  }));
   const [selectedPackage, setSelectedPackage] = useState<PackageId>('five');
 
   return (
@@ -57,9 +80,9 @@ export function CoachDetailScreen({
       >
         <View className="w-full max-w-content">
           <ImageBackground
-            accessibilityLabel="Marcus Vance standing on a tennis court"
+            accessibilityLabel={coach.name}
             resizeMode="cover"
-            source={require('../../../assets/images/marcus-vance-detail.png')}
+            source={coach.image}
             style={{ height: heroHeight }}
           >
             <View className="absolute inset-0 bg-primary/20" />
@@ -73,10 +96,18 @@ export function CoachDetailScreen({
               />
               <CircleIconButton
                 accessibilityLabel={
-                  isFavorite ? 'Remove Marcus from favorites' : 'Add Marcus to favorites'
+                  isFavorite
+                    ? `Remove ${coach.name} from favorites`
+                    : `Add ${coach.name} to favorites`
                 }
                 icon={isFavorite ? 'heart' : 'heart-outline'}
-                onPress={() => setIsFavorite(current => !current)}
+                onPress={() =>
+                  setFavoriteIds(current =>
+                    isFavorite
+                      ? current.filter(id => id !== coach.id)
+                      : [...current, coach.id],
+                  )
+                }
               />
             </View>
 
@@ -91,29 +122,42 @@ export function CoachDetailScreen({
                   VERIFIED
                 </Text>
               </View>
-              <Text className="text-base leading-6 text-white">Marcus Vance</Text>
+              <Text className="text-base leading-6 text-white">
+                {coach.name}
+              </Text>
               <Text className="text-base leading-6 text-white/90">
-                Professional Tennis Coach • 8 yrs exp
+                {coach.description}
               </Text>
             </View>
           </ImageBackground>
 
           <View className="-mt-4 gap-6 px-5">
             <View className="flex-row gap-2">
-              <StatCard icon="star" label="84 reviews" value="4.9" />
-              <StatCard icon="map-marker-outline" label="Burnaby, BC" value="2.4 km" />
+              <StatCard
+                icon="star"
+                label="Rating"
+                value={String(coach.rating)}
+              />
+              <StatCard
+                icon="map-marker-outline"
+                label="Burnaby, BC"
+                value={`${coach.distanceKm} km`}
+              />
             </View>
 
             <Card>
               <CardTitle>About</CardTitle>
               <Text className="text-base leading-[26px] text-text-muted">
                 Certified tennis coach focused on high-performance technique and
-                competitive strategy. I help intermediate and advanced players level up
-                their game.
+                competitive strategy. I help intermediate and advanced players
+                level up their game.
               </Text>
               <View className="mt-1 flex-row border-t border-divider pt-5">
                 <InfoColumn label="EXPERIENCE" value={'8 years\ncoaching'} />
-                <InfoColumn label="PLAYING BACKGROUND" value="12 years playing" />
+                <InfoColumn
+                  label="PLAYING BACKGROUND"
+                  value="12 years playing"
+                />
               </View>
             </Card>
 
@@ -154,7 +198,9 @@ export function CoachDetailScreen({
                     name="check-decagram"
                     size={13}
                   />
-                  <Text className="text-sm leading-5 text-link">Verified by Whale</Text>
+                  <Text className="text-sm leading-5 text-link">
+                    Verified by Whale
+                  </Text>
                 </View>
               </View>
             </View>
@@ -162,7 +208,7 @@ export function CoachDetailScreen({
             <Card>
               <CardTitle>Pricing</CardTitle>
               <View className="gap-3">
-                {packages.map(item => {
+                {coachPackages.map(item => {
                   const isSelected = item.id === selectedPackage;
                   return (
                     <Pressable
@@ -268,14 +314,23 @@ export function CoachDetailScreen({
           <Pressable
             accessibilityRole="button"
             className="h-[52px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary"
-            onPress={onBook}
+            onPress={() => {
+              const selected = coachPackages.find(
+                item => item.id === selectedPackage,
+              )!;
+              onBook(selected.label, selected.price);
+            }}
             style={({ pressed }) => ({ opacity: pressed ? 0.82 : 1 })}
           >
-            <Text className="text-base leading-6 text-white">Book training</Text>
-            <Text className="text-sm leading-5 text-white/70">($65/hr)</Text>
+            <Text className="text-base leading-6 text-white">
+              Plan training
+            </Text>
+            <Text className="text-sm leading-5 text-white/70">
+              (${coach.hourlyRate}/hr)
+            </Text>
           </Pressable>
           <Pressable
-            accessibilityLabel="Message Marcus"
+            accessibilityLabel={`Message ${coach.name}`}
             accessibilityRole="button"
             className="h-[52px] w-[52px] items-center justify-center rounded-xl bg-ambient"
             onPress={onMessage}
@@ -353,7 +408,9 @@ function Card({ children }: { children: React.ReactNode }) {
 }
 
 function CardTitle({ children }: { children: string }) {
-  return <Text className="text-base leading-6 text-text-brand">{children}</Text>;
+  return (
+    <Text className="text-base leading-6 text-text-brand">{children}</Text>
+  );
 }
 
 function InfoColumn({ label, value }: { label: string; value: string }) {

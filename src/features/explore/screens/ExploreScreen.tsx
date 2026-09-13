@@ -19,76 +19,15 @@ import { colors } from '../../../theme/tokens';
 import { CompactCoachCard } from '../components/CompactCoachCard';
 import { FeaturedCoachCard } from '../components/FeaturedCoachCard';
 import { GroupSessionCard } from '../components/GroupSessionCard';
-import type { CoachSummary, GroupSessionSummary } from '../types';
+import {
+  featuredCoaches,
+  topRatedCoaches,
+  groupSessions,
+} from '../../../state/catalog';
+import { useLocalState } from '../../../state/LocalData';
 
 const filters = ['All', 'Fitness', 'Tennis', 'Pickleball'] as const;
 type ExploreFilter = (typeof filters)[number];
-
-const featuredCoaches: CoachSummary[] = [
-  {
-    id: 'marcus-vance',
-    name: 'Marcus Vance',
-    description: 'Professional Tennis Coach • 8 yrs exp',
-    rating: 4.9,
-    distanceKm: 2.4,
-    hourlyRate: 65,
-    image: require('../../../assets/images/marcus-vance.png'),
-    badge: 'VERIFIED',
-  },
-  {
-    id: 'elena-rostova',
-    name: 'Elena Rostova',
-    description: 'NCAA D1 Player • 3 yrs exp',
-    rating: 5,
-    distanceKm: 4.1,
-    hourlyRate: 45,
-    image: require('../../../assets/images/elena-rostova.png'),
-    badge: 'NEW',
-  },
-];
-
-const topRatedCoaches: CoachSummary[] = [
-  {
-    id: 'david-chen',
-    name: 'David Chen',
-    description: 'ATP Certified • 12 yrs exp',
-    rating: 4.9,
-    distanceKm: 5.5,
-    hourlyRate: 80,
-    image: require('../../../assets/images/david-chen.png'),
-    badge: 'VERIFIED',
-  },
-  {
-    id: 'sarah-jenkins',
-    name: 'Sarah Jenkins',
-    description: 'Former Pro • 5 yrs exp',
-    rating: 4.8,
-    distanceKm: 8.2,
-    hourlyRate: 55,
-    image: require('../../../assets/images/sarah-jenkins.png'),
-  },
-];
-
-const groupSessions: GroupSessionSummary[] = [
-  {
-    id: 'intermediate-tennis-drills',
-    title: 'Intermediate Tennis Drills',
-    coachName: 'Marcus Vance',
-    schedule: 'Sat, 10:00 AM',
-    pricePerPerson: 45,
-    seatsLeft: 3,
-    image: require('../../../assets/images/elena-rostova.png'),
-  },
-  {
-    id: 'pickleball-beginners',
-    title: 'Pickleball for Beginners',
-    coachName: 'Sarah Jenkins',
-    schedule: 'Sun, 2:00 PM',
-    pricePerPerson: 35,
-    seatsLeft: 8,
-    image: require('../../../assets/images/marcus-vance.png'),
-  },
-];
 
 interface ExploreScreenProps {
   firstName: string;
@@ -117,6 +56,20 @@ export function ExploreScreen({
 }: ExploreScreenProps) {
   const [selectedFilter, setSelectedFilter] = useState<ExploreFilter>('Tennis');
   const [search, setSearch] = useState('');
+  const [limits] = useLocalState('filters', { rate: '100', distance: '25' });
+  const matchesCoach = (coach: (typeof featuredCoaches)[number]) =>
+    (selectedFilter === 'All' || selectedFilter === 'Tennis') &&
+    `${coach.name} ${coach.description} Tennis`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()) &&
+    coach.hourlyRate <= Number(limits.rate) &&
+    coach.distanceKm <= Number(limits.distance);
+  const matchesSession = (session: (typeof groupSessions)[number]) =>
+    (selectedFilter === 'All' ||
+      session.title.toLowerCase().includes(selectedFilter.toLowerCase())) &&
+    `${session.title} ${session.coachName}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
 
   return (
     <View className="flex-1 bg-background">
@@ -206,7 +159,8 @@ export function ExploreScreen({
               onViewAll={onViewAllCoaches}
             />
             <FlatList
-              data={featuredCoaches}
+              data={featuredCoaches.filter(matchesCoach)}
+              ListEmptyComponent={<Text>No coaches match your search.</Text>}
               horizontal
               ItemSeparatorComponent={HorizontalGap}
               keyExtractor={coach => coach.id}
@@ -224,8 +178,15 @@ export function ExploreScreen({
           <View className="gap-4 pb-8">
             <SectionHeader title="Top-rated coaches" />
             <View className="gap-4">
-              {topRatedCoaches.map(coach => (
-                <CompactCoachCard key={coach.id} coach={coach} />
+              {topRatedCoaches.filter(matchesCoach).map(coach => (
+                <Pressable
+                  key={coach.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${coach.name}`}
+                  onPress={() => onSelectCoach(coach.id)}
+                >
+                  <CompactCoachCard coach={coach} />
+                </Pressable>
               ))}
             </View>
           </View>
@@ -236,7 +197,8 @@ export function ExploreScreen({
               onViewAll={onViewAllSessions}
             />
             <FlatList
-              data={groupSessions}
+              data={groupSessions.filter(matchesSession)}
+              ListEmptyComponent={<Text>No sessions match your search.</Text>}
               horizontal
               ItemSeparatorComponent={HorizontalGap}
               keyExtractor={session => session.id}

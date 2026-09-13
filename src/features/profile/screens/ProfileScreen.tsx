@@ -11,6 +11,7 @@ import {
   type LearnerTab,
 } from '../../../components/navigation/LearnerTabBar';
 import { TopAppBar } from '../../../components/navigation/TopAppBar';
+import { useLocalState } from '../../../state/LocalData';
 import { colors } from '../../../theme/tokens';
 
 interface ProfileScreenProps {
@@ -44,20 +45,67 @@ export function ProfileScreen({
   onEditPhoto,
   onLogout,
 }: ProfileScreenProps) {
+  const [personal] = useLocalState('personal', { fullName: 'Hoon Yu' });
+  const [photo] = useLocalState('photo', 0);
   const activityItems: SettingItem[] = [
-    { id: 'reviews', label: 'My reviews', icon: 'message-star-outline', onPress: onMyReviews },
-    { id: 'payments', label: 'Payment methods', icon: 'credit-card-outline', onPress: onPaymentMethods },
-    { id: 'training', label: 'Training preferences', icon: 'tune-variant', onPress: onTrainingPreferences },
+    {
+      id: 'reviews',
+      label: 'My reviews',
+      icon: 'message-star-outline',
+      onPress: onMyReviews,
+    },
+    {
+      id: 'payments',
+      label: 'Payment methods',
+      icon: 'credit-card-outline',
+      onPress: onPaymentMethods,
+    },
+    {
+      id: 'training',
+      label: 'Training preferences',
+      icon: 'tune-variant',
+      onPress: onTrainingPreferences,
+    },
   ];
   const accountItems: SettingItem[] = [
-    { id: 'personal', label: 'Personal information', icon: 'badge-account-outline', onPress: onPersonalInformation },
-    { id: 'notifications', label: 'Notifications', icon: 'bell-outline', onPress: onNotifications },
-    { id: 'settings', label: 'Account settings', icon: 'cog-outline', onPress: onAccountSettings },
+    {
+      id: 'personal',
+      label: 'Personal information',
+      icon: 'badge-account-outline',
+      onPress: onPersonalInformation,
+    },
+    {
+      id: 'notifications',
+      label: 'Notifications',
+      icon: 'bell-outline',
+      onPress: onNotifications,
+    },
+    {
+      id: 'settings',
+      label: 'Account settings',
+      icon: 'cog-outline',
+      onPress: onAccountSettings,
+    },
   ];
   const supportItems: SettingItem[] = [
-    { id: 'help', label: 'Get help', icon: 'help-circle-outline', onPress: () => onSupportItem('Get help') },
-    { id: 'safety', label: 'Safety', icon: 'shield-outline', onPress: () => onSupportItem('Safety') },
-    { id: 'legal', label: 'Legal', icon: 'file-certificate-outline', onPress: () => onSupportItem('Legal') },
+    {
+      id: 'help',
+      label: 'Get help',
+      icon: 'help-circle-outline',
+      onPress: () => onSupportItem('Get help'),
+    },
+    {
+      id: 'safety',
+      label: 'Safety',
+      icon: 'shield-outline',
+      onPress: () => onSupportItem('Safety'),
+    },
+    {
+      id: 'legal',
+      label: 'Legal',
+      icon: 'file-certificate-outline',
+      onPress: () => onSupportItem('Legal'),
+    },
   ];
 
   return (
@@ -78,7 +126,11 @@ export function ProfileScreen({
               <Image
                 accessibilityLabel="Hoon Yu"
                 className="h-24 w-24 rounded-full border-2 border-white"
-                source={require('../../../assets/images/profile-hoon.png')}
+                source={
+                  photo === 1
+                    ? require('../../../assets/images/profile-personal-info.png')
+                    : require('../../../assets/images/profile-hoon.png')
+                }
               />
               <Pressable
                 accessibilityLabel="Edit profile picture"
@@ -94,7 +146,7 @@ export function ProfileScreen({
               </Pressable>
             </View>
             <Text className="mt-4 text-xl font-semibold leading-7 text-text-primary">
-              Hoon Yu
+              {personal.fullName}
             </Text>
             <View className="mt-1 flex-row items-center gap-1 rounded-full bg-accent/30 px-3 py-1">
               <MaterialCommunityIcons

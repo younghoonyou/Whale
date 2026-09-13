@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { mockBlockedUsers } from '../../profile/screens/BlockedUsersScreen';
 import {
   Image,
   KeyboardAvoidingView,
@@ -11,48 +11,42 @@ import {
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
+import { coaches } from '../../../state/catalog';
+import { useLocalState } from '../../../state/LocalData';
 import { colors } from '../../../theme/tokens';
 
 interface ChatScreenProps {
+  name: string;
   onBack: () => void;
   onCall: () => void;
   onMore: () => void;
   onAddAttachment: () => void;
 }
 
-const initialMessages = [
-  {
-    id: 'coach-1',
-    from: 'coach' as const,
-    text: 'Sure, Court 3 works for me.\nSee you at 5:00 PM.',
-    time: '1:42 PM',
-  },
-  {
-    id: 'learner-1',
-    from: 'learner' as const,
-    text: "Great! I'll bring my own racket.",
-    time: '1:45 PM',
-  },
-  {
-    id: 'coach-2',
-    from: 'coach' as const,
-    text: "Perfect. I'll have the balls ready. Any specific area you want to focus on today?",
-    time: '1:46 PM',
-  },
-];
+type Message = {
+  id: string;
+  from: 'coach' | 'learner';
+  text: string;
+  time: string;
+};
 
 export function ChatScreen({
+  name,
   onBack,
   onCall,
   onMore,
   onAddAttachment,
 }: ChatScreenProps) {
-  const [draft, setDraft] = useState('');
-  const [messages, setMessages] = useState(initialMessages);
+  const [draft, setDraft] = useLocalState(`draft:${name}`, '');
+  const [messages, setMessages] = useLocalState<Message[]>(
+    `messages:${name}`,
+    [],
+  );
+  const [blocked] = useLocalState<string[]>('blocked', mockBlockedUsers);
 
   const sendMessage = () => {
     const text = draft.trim();
-    if (!text) {
+    if (!text || blocked.includes(name)) {
       return;
     }
 
@@ -62,7 +56,7 @@ export function ChatScreen({
         id: `learner-${Date.now()}`,
         from: 'learner',
         text,
-        time: 'Now',
+        time: 'Saved on this device',
       },
     ]);
     setDraft('');
@@ -73,7 +67,7 @@ export function ChatScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 bg-surface"
     >
-      <ChatHeader onBack={onBack} onCall={onCall} onMore={onMore} />
+      <ChatHeader name={name} onBack={onBack} onCall={onCall} onMore={onMore} />
       <ScrollView
         className="flex-1"
         contentContainerClassName="items-center gap-6 px-5 py-6"
@@ -81,7 +75,9 @@ export function ChatScreen({
         showsVerticalScrollIndicator={false}
       >
         <View className="rounded-full bg-subtle px-4 py-2">
-          <Text className="text-xs leading-4 text-text-muted">Today</Text>
+          <Text className="text-xs leading-4 text-text-muted">
+            Local drafts · delivery, calls, and attachments unavailable
+          </Text>
         </View>
         <View className="w-full max-w-content gap-6">
           {messages.map(message =>
@@ -103,7 +99,9 @@ export function ChatScreen({
       </ScrollView>
       <View className="flex-row items-center gap-3 border-t border-border-light/30 bg-background px-5 py-3">
         <Pressable
-          accessibilityLabel="Add attachment"
+          accessibilityLabel="Attachments unavailable"
+          disabled
+          accessibilityState={{ disabled: true }}
           accessibilityRole="button"
           className="h-11 w-11 items-center justify-center rounded-full bg-subtle"
           onPress={onAddAttachment}
@@ -115,17 +113,26 @@ export function ChatScreen({
           />
         </Pressable>
         <TextInput
-          accessibilityLabel="Message Daniel"
+          accessibilityLabel={`Message ${name}`}
+          editable={!blocked.includes(name)}
           className="min-h-12 min-w-0 flex-1 rounded-full border border-border-light/50 bg-subtle px-4 text-base text-text-primary"
           onChangeText={setDraft}
           onSubmitEditing={sendMessage}
-          placeholder="Message Daniel..."
+          placeholder={
+            blocked.includes(name)
+              ? 'Conversation blocked'
+              : `Draft a message to ${name}...`
+          }
           placeholderTextColor={colors.textSubtle}
           returnKeyType="send"
           value={draft}
         />
         <Pressable
-          accessibilityLabel="Send message"
+          accessibilityLabel="Save message draft"
+          disabled={!draft.trim() || blocked.includes(name)}
+          accessibilityState={{
+            disabled: !draft.trim() || blocked.includes(name),
+          }}
           accessibilityRole="button"
           className="h-12 w-12 items-center justify-center rounded-full bg-primary"
           onPress={sendMessage}
@@ -142,12 +149,13 @@ export function ChatScreen({
 }
 
 interface ChatHeaderProps {
+  name: string;
   onBack: () => void;
   onCall: () => void;
   onMore: () => void;
 }
 
-function ChatHeader({ onBack, onCall, onMore }: ChatHeaderProps) {
+function ChatHeader({ name, onBack, onCall, onMore }: ChatHeaderProps) {
   return (
     <View className="min-h-[78px] flex-row items-center justify-between bg-background px-5 py-3">
       <View className="min-w-0 flex-1 flex-row items-center gap-2">
@@ -157,26 +165,32 @@ function ChatHeader({ onBack, onCall, onMore }: ChatHeaderProps) {
           onPress={onBack}
         />
         <Image
-          accessibilityLabel="Daniel Park"
+          accessibilityLabel="Coach profile image"
           className="h-10 w-10 rounded-full border border-divider"
-          source={require('../../../assets/images/chat-daniel.png')}
+          source={
+            coaches.find(coach => coach.name === name)?.image ??
+            require('../../../assets/images/chat-daniel.png')
+          }
         />
         <View className="min-w-0 flex-1">
           <Text
             className="text-xl font-semibold leading-7 text-text-primary"
             numberOfLines={1}
           >
-            Daniel Park
+            {name}
           </Text>
           <View className="flex-row items-center gap-1.5">
             <View className="h-2 w-2 rounded-full bg-success" />
-            <Text className="text-xs leading-4 text-text-muted">Online</Text>
+            <Text className="text-xs leading-4 text-text-muted">
+              Draft conversation
+            </Text>
           </View>
         </View>
       </View>
       <View className="flex-row">
         <HeaderButton
-          accessibilityLabel="Call Daniel"
+          disabled
+          accessibilityLabel={`Calls unavailable for ${name}`}
           icon="phone-outline"
           onPress={onCall}
         />
@@ -194,25 +208,25 @@ interface HeaderButtonProps {
   accessibilityLabel: string;
   icon: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 function HeaderButton({
   accessibilityLabel,
   icon,
   onPress,
+  disabled = false,
 }: HeaderButtonProps) {
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       className="h-11 w-11 items-center justify-center rounded-full"
       onPress={onPress}
     >
-      <MaterialCommunityIcons
-        color={colors.textMuted}
-        name={icon}
-        size={22}
-      />
+      <MaterialCommunityIcons color={colors.textMuted} name={icon} size={22} />
     </Pressable>
   );
 }
@@ -221,7 +235,7 @@ function CoachMessage({ text, time }: { text: string; time: string }) {
   return (
     <View className="max-w-[88%] flex-row items-end gap-2 self-start">
       <Image
-        accessibilityLabel="Daniel Park"
+        accessibilityLabel="Coach profile image"
         className="mb-5 h-8 w-8 rounded-full"
         source={require('../../../assets/images/chat-daniel-small.png')}
       />
@@ -245,7 +259,7 @@ function LearnerMessage({ text, time }: { text: string; time: string }) {
         <Text className="text-xs leading-4 text-text-muted">{time}</Text>
         <MaterialCommunityIcons
           color={colors.textMuted}
-          name="check-all"
+          name="content-save-outline"
           size={14}
         />
       </View>
