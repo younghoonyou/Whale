@@ -6,14 +6,19 @@ from typing import Any
 
 from starlette.requests import Request
 
-from app.core.config import Settings
-
 request_id_context: ContextVar[str | None] = ContextVar("request_id", default=None)
 client_ip_context: ContextVar[str | None] = ContextVar("client_ip", default=None)
 method_context: ContextVar[str | None] = ContextVar("method", default=None)
 endpoint_context: ContextVar[str | None] = ContextVar("endpoint", default=None)
+user_id_context: ContextVar[str | None] = ContextVar("user_id", default=None)
 
-REQUEST_CONTEXT_FIELDS = ("method", "endpoint", "client_ip", "status_code", "duration_ms")
+REQUEST_CONTEXT_FIELDS = (
+    "method",
+    "endpoint",
+    "client_ip",
+    "status_code",
+    "duration_ms",
+)
 ERROR_CONTEXT_FIELDS = ("error_code", "error_message", "error_details")
 
 
@@ -33,6 +38,7 @@ class StructuredJsonFormatter(logging.Formatter):
             "client_ip": client_ip_context.get(),
             "method": method_context.get(),
             "endpoint": endpoint_context.get(),
+            "user_id": user_id_context.get(),
             "message": record.getMessage(),
         }
 
@@ -49,20 +55,6 @@ class StructuredJsonFormatter(logging.Formatter):
             }
 
         return json.dumps(payload, separators=(",", ":"), default=str)
-
-
-def configure_logging(settings: Settings) -> None:
-    handler = logging.StreamHandler()
-    handler.setFormatter(
-        StructuredJsonFormatter(
-            service=settings.app_name,
-            environment=settings.app_env,
-        )
-    )
-    root_logger = logging.getLogger()
-    root_logger.handlers.clear()
-    root_logger.addHandler(handler)
-    root_logger.setLevel(settings.log_level.upper())
 
 
 def get_client_ip(request: Request) -> str:
@@ -116,6 +108,14 @@ def bind_request_id(request_id: str) -> Token[str | None]:
 
 def reset_request_id(token: Token[str | None]) -> None:
     request_id_context.reset(token)
+
+
+def bind_user_id(user_id: str | None) -> Token[str | None]:
+    return user_id_context.set(user_id)
+
+
+def reset_user_id(token: Token[str | None]) -> None:
+    user_id_context.reset(token)
 
 
 def get_logger(name: str) -> logging.Logger:

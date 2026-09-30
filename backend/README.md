@@ -76,9 +76,12 @@ Run Redis locally and configure:
 REDIS_URL=redis://localhost:6379/0
 ```
 
-The application creates one async Redis client during its lifespan and closes
-it during shutdown. Authentication will later store hashed opaque session
-credentials with server-enforced TTL and revocation.
+The application creates one async Redis client during startup and closes it
+during shutdown. Opaque session credentials are stored as SHA-256 digests with
+idle and absolute TTLs. Rate-limit counters use the same Redis instance.
+
+See [docs/auth.md](docs/auth.md) for mock accounts, Cognito, role dependencies,
+and rate-limit settings.
 
 ## Run
 
@@ -132,6 +135,23 @@ GET /readyz
 
 `/readyz` checks PostgreSQL and Redis with short timeouts.
 
+## Payments
+
+Whale uses Stripe Connect separate charges and transfers. Learners pay the
+platform. Coach transfers happen only after attendance verification and the
+dispute window. PostgreSQL stores Stripe IDs, integer-cent snapshots, ledger
+entries, and settlement operations. It does not store card details.
+
+See [docs/payments.md](docs/payments.md) for environment variables, Dashboard
+setup, Stripe CLI usage, commission and cancellation rules, and settlement
+recovery.
+
+Run the durable worker separately from the API process:
+
+```bash
+python -m app.workers.settlement
+```
+
 ## Tests and quality
 
 ```bash
@@ -145,9 +165,20 @@ PostgreSQL-specific constraints, locking, and concurrency behavior must run
 against the `whale_test` PostgreSQL database, never SQLite. Redis session
 integration tests will use a dedicated Redis test database.
 
+## Authentication
+
+Token-based sessions are documented in [docs/auth.md](docs/auth.md).
+
+Development mock login:
+
+```text
+POST /api/v1/auth/login
+{"email": "learner@whale.dev", "password": "WhaleLearner123!"}
+```
+
 ## Deferred vertical slices
 
-Authentication, coach verification, bookings, packages, training, reviews,
-messaging, notifications, payments, and files are intentionally deferred.
-Their routers will be added as authenticated vertical slices. No unauthenticated
-user-data endpoint is exposed by this foundation.
+Authentication, sessions, and paginated lesson lists are implemented. Coach
+verification, packages, messaging, notifications, and files remain later
+vertical slices. No unauthenticated user-data endpoint is exposed outside the
+documented public auth and webhook routes.

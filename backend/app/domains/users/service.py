@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError
-from app.domains.users.models import User
+from app.domains.users.models import User, UserRole
 from app.domains.users.repository import UserRepository
 from app.domains.users.schemas import UserCreateData
 
@@ -36,6 +36,7 @@ class UserService:
             password_hash=data.password_hash,
             first_name=data.first_name.strip(),
             last_name=data.last_name.strip(),
+            role=data.role,
         )
         try:
             async with self._session.begin():
@@ -54,3 +55,36 @@ class UserService:
                 status_code=status.HTTP_409_CONFLICT,
             ) from exc
         return user
+
+    async def get_or_create_from_identity(
+        self,
+        *,
+        email: str,
+        first_name: str,
+        last_name: str,
+        role: UserRole,
+    ) -> User:
+        normalized = normalize_email(email)
+        try:
+            async with self._session.begin():
+                existing = await self._users.get_by_email(normalized)
+                if existing is not None:
+                    return existing
+                user = User(
+                    email=normalized,
+                    first_name=first_name.strip(),
+                    last_name=last_name.strip(),
+                    role=role,
+                )
+                self._users.add(user)
+                await self._users.flush()
+                return user
+        except IntegrityError as exc:
+            user = await self._users.get_by_email(normalized)
+            if user is None:
+                raise AppError(
+                    code="EMAIL_ALREADY_EXISTS",
+                    message="An account with this email already exists.",
+                    status_code=status.HTTP_409_CONFLICT,
+                ) from exc
+            return user
