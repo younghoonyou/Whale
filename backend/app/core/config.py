@@ -64,6 +64,18 @@ class Settings(BaseSettings):
     payment_reservation_minutes: int = Field(default=30, ge=5, le=1440)
     worker_batch_size: int = Field(default=50, ge=1, le=500)
     session_key_prefix: str = "session:"
+    # S3 / object-storage (video uploads, certification docs)
+    aws_region: str = "ca-central-1"
+    aws_access_key_id: SecretStr | None = None
+    aws_secret_access_key: SecretStr | None = None
+    s3_bucket_coach_videos: str = "whale-coach-videos"
+    s3_bucket_certifications: str = "whale-certifications"
+    s3_presigned_url_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    s3_video_max_bytes: int = Field(default=524_288_000, ge=1)  # 500 MB
+    # WebSocket proximity
+    proximity_activation_seconds_before: int = Field(default=600, ge=60, le=3600)
+    proximity_ping_interval_seconds: int = Field(default=5, ge=1, le=60)
+    proximity_key_prefix: str = "proximity:"
 
     @model_validator(mode="after")
     def validate_environment(self) -> "Settings":

@@ -1,3 +1,10 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "stripe": {
+      "url": "https://mcp.stripe.com"
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp"
+    }
+  }
 }

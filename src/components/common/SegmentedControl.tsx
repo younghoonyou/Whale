@@ -14,7 +14,7 @@ export function SegmentedControl<T extends string>({
   variant = 'brand',
 }: SegmentedControlProps<T>) {
   return (
-    <View className="w-full flex-row rounded-lg bg-subtle p-1">
+    <View className="w-full flex-row rounded-md bg-surface-secondary p-1">
       {options.map(option => {
         const isSelected = option === value;
 
@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
             className={[
-              'min-h-10 flex-1 items-center justify-center rounded-md px-1',
+              'min-h-11 flex-1 items-center justify-center rounded-sm px-2',
               isSelected
                 ? variant === 'brand'
                   ? 'bg-primary'

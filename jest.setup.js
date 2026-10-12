@@ -41,18 +41,35 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 jest.mock('react-native-keychain', () => {
-  let record = false;
+  const records = new Map();
   return {
     ACCESSIBLE: {
       WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WhenUnlockedThisDeviceOnly',
     },
-    getGenericPassword: jest.fn(async () => record),
-    setGenericPassword: jest.fn(async (username, password, options) => {
-      record = { username, password, service: options.service };
+    getGenericPassword: jest.fn(async (options = {}) => {
+      if (options.service) {
+        return records.get(options.service) ?? false;
+      }
+      return (
+        records.get('whale.app-lock.v1') ??
+        [...records.values()][0] ??
+        false
+      );
+    }),
+    setGenericPassword: jest.fn(async (username, password, options = {}) => {
+      records.set(options.service ?? 'default', {
+        username,
+        password,
+        service: options.service,
+      });
       return { service: options.service, storage: 'test' };
     }),
-    resetGenericPassword: jest.fn(async () => {
-      record = false;
+    resetGenericPassword: jest.fn(async (options = {}) => {
+      if (!options.service) {
+        records.clear();
+        return true;
+      }
+      records.delete(options.service);
       return true;
     }),
   };

@@ -3,7 +3,12 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 
 import { colors } from '../../theme/tokens';
 
-export type LearnerTab = 'explore' | 'favorite' | 'training' | 'inbox' | 'profile';
+export type LearnerTab =
+  | 'explore'
+  | 'favorite'
+  | 'training'
+  | 'inbox'
+  | 'profile';
 
 interface LearnerTabBarProps {
   activeTab: LearnerTab;
@@ -24,21 +29,21 @@ const tabs: ReadonlyArray<{
   },
   {
     id: 'favorite',
-    label: 'Favorite',
+    label: 'Favorites',
     icon: 'heart-outline',
     activeIcon: 'heart',
   },
   {
     id: 'training',
     label: 'Training',
-    icon: 'dumbbell',
-    activeIcon: 'dumbbell',
+    icon: 'calendar-blank-outline',
+    activeIcon: 'calendar-blank',
   },
   {
     id: 'inbox',
     label: 'Inbox',
-    icon: 'email-outline',
-    activeIcon: 'email',
+    icon: 'message-text-outline',
+    activeIcon: 'message-text',
   },
   {
     id: 'profile',
@@ -48,12 +53,9 @@ const tabs: ReadonlyArray<{
   },
 ];
 
-export function LearnerTabBar({
-  activeTab,
-  onSelectTab,
-}: LearnerTabBarProps) {
+export function LearnerTabBar({ activeTab, onSelectTab }: LearnerTabBarProps) {
   return (
-    <View className="flex-row border-t border-border-light/30 bg-background/95 px-2 pb-2 pt-1">
+    <View className="flex-row border-t border-divider bg-surface px-2 pb-2 pt-1">
       {tabs.map(tab => {
         const isActive = tab.id === activeTab;
 
@@ -63,20 +65,30 @@ export function LearnerTabBar({
             accessibilityLabel={tab.label}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            className="min-h-14 flex-1 items-center justify-center rounded-lg px-1"
+            className="min-h-[58px] flex-1 items-center justify-center rounded-md px-1"
             onPress={() => onSelectTab(tab.id)}
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.68 : 1,
+            })}
           >
-            <MaterialCommunityIcons
-              color={isActive ? colors.primary : colors.link}
-              name={isActive ? tab.activeIcon : tab.icon}
-              size={21}
-            />
+            <View
+              className={[
+                'h-7 min-w-11 items-center justify-center rounded-full px-3',
+                isActive ? 'bg-primary-soft' : 'bg-transparent',
+              ].join(' ')}
+            >
+              <MaterialCommunityIcons
+                color={isActive ? colors.primary : colors.textSubtle}
+                name={isActive ? tab.activeIcon : tab.icon}
+                size={21}
+              />
+            </View>
             <Text
               className={[
-                'mt-1 text-center text-[10px] leading-[15px]',
+                'mt-0.5 text-center text-[10px] leading-[15px]',
                 isActive
                   ? 'font-bold text-text-brand'
-                  : 'font-medium text-link',
+                  : 'font-medium text-text-subtle',
               ].join(' ')}
             >
               {tab.label}

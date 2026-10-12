@@ -81,7 +81,7 @@ it('locks on every background and inactive transition and preserves the mounted 
   await createPasscode('123456');
   await mount();
   await pin('123456');
-  await press('Unlock Whale');
+  expect(JSON.stringify(renderer!.toJSON())).not.toContain('Welcome back.');
   for (const state of ['background', 'inactive'] as const) {
     await act(async () => {
       appState(state);
@@ -94,10 +94,8 @@ it('locks on every background and inactive transition and preserves the mounted 
       }).length,
     ).toBeGreaterThan(0);
     await pin('654321');
-    await press('Unlock Whale');
     expect(JSON.stringify(renderer!.toJSON())).toContain('Incorrect password');
     await pin('123456');
-    await press('Unlock Whale');
     expect(JSON.stringify(renderer!.toJSON())).not.toContain('Welcome back.');
   }
 });
@@ -174,7 +172,6 @@ it('requires the current password before changing it', async () => {
 it('does not unlock if verification finishes after the app backgrounds', async () => {
   await createPasscode('123456');
   await mount();
-  await pin('123456');
   const credential = await Keychain.getGenericPassword();
   let finish!: (value: typeof credential) => void;
   jest.mocked(Keychain.getGenericPassword).mockImplementationOnce(
@@ -183,17 +180,12 @@ it('does not unlock if verification finishes after the app backgrounds', async (
         finish = resolve;
       }),
   );
-  let verification: Promise<void>;
-  await act(async () => {
-    verification = renderer!.root
-      .findAllByProps({ accessibilityLabel: 'Unlock Whale' })[0]
-      .props.onPress();
-  });
+  await pin('123456');
   await act(async () => {
     appState('background');
     appState('active');
     finish(credential);
-    await verification;
+    await Promise.resolve();
   });
   expect(JSON.stringify(renderer!.toJSON())).toContain('Welcome back.');
   expect(JSON.stringify(renderer!.toJSON())).not.toContain(

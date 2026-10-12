@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { colors } from '../../theme/tokens';
@@ -20,7 +20,7 @@ interface SettingsGroupProps {
 
 export function SettingsGroup({ items, compact = false }: SettingsGroupProps) {
   return (
-    <View className="overflow-hidden rounded-xl bg-surface" style={styles.card}>
+    <View className="overflow-hidden rounded-md border border-border bg-surface">
       {items.map((item, index) => (
         <Pressable
           key={item.id}
@@ -32,6 +32,10 @@ export function SettingsGroup({ items, compact = false }: SettingsGroupProps) {
             index < items.length - 1 ? 'border-b border-divider' : '',
           ].join(' ')}
           onPress={item.onPress}
+          style={({ pressed }) => ({
+            backgroundColor: pressed ? colors.surfaceSecondary : colors.surface,
+            opacity: item.disabled ? 0.45 : 1,
+          })}
         >
           <View
             className={[
@@ -79,13 +83,3 @@ export function SettingsGroup({ items, compact = false }: SettingsGroupProps) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-});

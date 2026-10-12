@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import { useLocalState } from '../../../state/LocalData';
@@ -25,11 +18,9 @@ interface TrainingPreferencesScreenProps {
 }
 
 const sports = [
-  { label: 'Tennis', icon: 'tennis' },
-  { label: 'Swimming', icon: 'swim' },
-  { label: 'Golf', icon: 'golf' },
-  { label: 'Running', icon: 'run' },
-  { label: 'Weightlifting', icon: 'weight-lifter' },
+  { label: 'Fitness', icon: 'dumbbell' },
+  { label: 'Tennis', icon: 'tennis-ball' },
+  { label: 'Pickleball', icon: 'racquetball' },
 ] as const;
 
 const levels: readonly SkillLevel[] = ['Beginner', 'Intermediate', 'Advanced'];
@@ -41,8 +32,8 @@ export function TrainingPreferencesScreen({
   onSave,
 }: TrainingPreferencesScreenProps) {
   const [saved, setSaved] = useLocalState('preferences', {
-    sports: ['Tennis', 'Swimming'],
-    levels: { Tennis: 'Intermediate', Swimming: 'Beginner' } as Record<
+    sports: ['Fitness', 'Tennis'],
+    levels: { Fitness: 'Beginner', Tennis: 'Intermediate' } as Record<
       string,
       SkillLevel
     >,
@@ -52,14 +43,16 @@ export function TrainingPreferencesScreen({
       'Weekends-Morning',
     ],
   });
-  const [selectedSports, setSelectedSports] = useState(saved.sports);
+  const [selectedSports, setSelectedSports] = useState(() => {
+    const supported = saved.sports.filter(savedSport =>
+      sports.some(sport => sport.label === savedSport),
+    );
+    return supported.length ? supported : ['Fitness'];
+  });
   const [skillLevels, setSkillLevels] = useState(saved.levels);
   const [availability, setAvailability] = useState(
     () => new Set(saved.availability),
   );
-  const [adding, setAdding] = useState(false);
-  const [customSport, setCustomSport] = useState('');
-
   const toggleSport = (sport: string) => {
     setSelectedSports(current =>
       current.includes(sport)
@@ -108,41 +101,8 @@ export function TrainingPreferencesScreen({
 
           <View className="gap-4">
             <SectionTitle>Your Sports</SectionTitle>
-            {adding ? (
-              <View className="gap-3">
-                <TextInput
-                  accessibilityLabel="Additional sport"
-                  placeholder="Sport name"
-                  value={customSport}
-                  onChangeText={setCustomSport}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    const name = customSport.trim();
-                    if (
-                      name &&
-                      !selectedSports.some(
-                        sport => sport.toLowerCase() === name.toLowerCase(),
-                      )
-                    ) {
-                      toggleSport(name);
-                    }
-                    setCustomSport('');
-                    setAdding(false);
-                  }}
-                >
-                  <Text>Add selected sport</Text>
-                </Pressable>
-              </View>
-            ) : null}
             <View className="flex-row flex-wrap gap-2">
-              {[
-                ...sports,
-                ...selectedSports
-                  .filter(name => !sports.some(sport => sport.label === name))
-                  .map(label => ({ label, icon: 'run' })),
-              ].map(sport => (
+              {sports.map(sport => (
                 <SelectableChip
                   key={sport.label}
                   iconName={sport.icon}
@@ -151,20 +111,6 @@ export function TrainingPreferencesScreen({
                   onPress={() => toggleSport(sport.label)}
                 />
               ))}
-              <Pressable
-                accessibilityRole="button"
-                className="min-h-[42px] flex-row items-center gap-2 rounded-full border border-dashed border-border-strong px-4"
-                onPress={() => setAdding(current => !current)}
-              >
-                <MaterialCommunityIcons
-                  color={colors.secondary}
-                  name="plus"
-                  size={17}
-                />
-                <Text className="text-sm font-medium text-secondary">
-                  Add Sport
-                </Text>
-              </Pressable>
             </View>
           </View>
 
@@ -281,7 +227,12 @@ function SkillCard({
   level: SkillLevel;
   onChange: (level: SkillLevel) => void;
 }) {
-  const icon = sport === 'Swimming' ? 'swim' : 'tennis';
+  const icon =
+    sport === 'Fitness'
+      ? 'dumbbell'
+      : sport === 'Pickleball'
+      ? 'racquetball'
+      : 'tennis-ball';
 
   return (
     <View

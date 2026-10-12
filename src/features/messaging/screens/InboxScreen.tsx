@@ -3,21 +3,20 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
+  type ImageSourcePropType,
 } from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
-import { useLocalState } from '../../../state/LocalData';
+import { useLocalData, useLocalState } from '../../../state/LocalData';
 import { coaches } from '../../../state/catalog';
 import { SelectableChip } from '../../../components/common/SelectableChip';
+import { EmptyState } from '../../../components/common/EmptyState';
 import {
   LearnerTabBar,
   type LearnerTab,
 } from '../../../components/navigation/LearnerTabBar';
 import { TopAppBar } from '../../../components/navigation/TopAppBar';
-import { colors } from '../../../theme/tokens';
 
 type InboxFilter = 'All Messages' | 'Unread' | 'Archived';
 
@@ -28,16 +27,17 @@ interface InboxScreenProps {
   onNotifications: () => void;
 }
 
-const filters: InboxFilter[] = ['All Messages', 'Unread', 'Archived'];
+const filters: ReadonlyArray<{ label: string; value: InboxFilter }> = [
+  { label: 'All', value: 'All Messages' },
+  { label: 'Unread', value: 'Unread' },
+  { label: 'Archived', value: 'Archived' },
+];
 
-const threads = coaches.map(coach => ({
-  id: coach.id,
-  name: coach.name,
-  preview: 'Open local conversation drafts',
-  time: '',
-  unread: false,
-  image: coach.image as number,
-}));
+type StoredMessage = {
+  id: string;
+  text: string;
+  time: string;
+};
 
 export function InboxScreen({
   onSelectTab,
@@ -47,31 +47,47 @@ export function InboxScreen({
 }: InboxScreenProps) {
   const [filter, setFilter] = useState<InboxFilter>('All Messages');
   const [archived] = useLocalState<string[]>('archived', []);
-  const visibleThreads = threads.filter(thread =>
-    filter === 'Unread'
-      ? false
-      : archived.includes(thread.name) === (filter === 'Archived'),
-  );
+  const [unread] = useLocalState<string[]>('unread-conversations', []);
+  const data = useLocalData();
+  const threads = coaches
+    .map(coach => {
+      const messages = (data[`messages:${coach.name}`] ??
+        []) as StoredMessage[];
+      const latest = messages[messages.length - 1];
+      return latest
+        ? {
+            id: coach.id,
+            name: coach.name,
+            preview: latest.text,
+            time: formatThreadTime(latest.time),
+            timestamp: latest.time,
+            unread: unread.includes(coach.name),
+            image: coach.image,
+          }
+        : null;
+    })
+    .filter(thread => thread !== null)
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  const visibleThreads = threads.filter(thread => {
+    if (filter === 'Unread') {
+      return thread.unread && !archived.includes(thread.name);
+    }
+    return archived.includes(thread.name) === (filter === 'Archived');
+  });
 
   return (
     <View className="flex-1 bg-background">
       <TopAppBar
         onNotifications={onNotifications}
         onSearch={onSearch}
-        title="Whale"
+        title="Inbox"
       />
       <ScrollView
         className="flex-1"
         contentContainerClassName="items-center pb-8"
         showsVerticalScrollIndicator={false}
       >
-        <View className="w-full max-w-content gap-6 px-5 pb-8 pt-8">
-          <Text
-            accessibilityRole="header"
-            className="text-[32px] font-bold leading-10 tracking-[-0.64px] text-text-primary"
-          >
-            Inbox
-          </Text>
+        <View className="w-full max-w-content gap-5 px-5 pb-8 pt-3">
           <ScrollView
             contentContainerClassName="gap-2"
             horizontal
@@ -79,23 +95,61 @@ export function InboxScreen({
           >
             {filters.map(item => (
               <SelectableChip
-                key={item}
-                isSelected={filter === item}
-                label={item}
-                onPress={() => setFilter(item)}
+                key={item.value}
+                isSelected={filter === item.value}
+                label={item.label}
+                onPress={() => setFilter(item.value)}
               />
             ))}
           </ScrollView>
-          <View className="gap-4">
+          <View>
             {!visibleThreads.length ? (
-              <Text>No conversations in this view.</Text>
-            ) : null}
-            {visibleThreads.map(thread => (
-              <MessageThread
-                key={thread.id}
-                {...thread}
-                onPress={() => onOpenThread(thread.name)}
+              <EmptyState
+                actionLabel={
+                  filter === 'All Messages' ? 'Find a coach' : undefined
+                }
+                description={
+                  filter === 'Archived'
+                    ? 'Conversations you archive will be kept here.'
+                    : filter === 'Unread'
+                    ? 'You are all caught up. New messages will appear here.'
+                    : 'Start a conversation from a coach profile to coordinate your training.'
+                }
+                icon={
+                  filter === 'Archived'
+                    ? 'archive-outline'
+                    : filter === 'Unread'
+                    ? 'check-all'
+                    : 'message-text-outline'
+                }
+                onAction={
+                  filter === 'All Messages'
+                    ? () => onSelectTab('explore')
+                    : undefined
+                }
+                title={
+                  filter === 'Archived'
+                    ? 'No archived messages'
+                    : filter === 'Unread'
+                    ? 'No unread messages'
+                    : 'Your inbox is empty'
+                }
               />
+            ) : null}
+            {visibleThreads.map((thread, index) => (
+              <View
+                key={thread.id}
+                className={
+                  index < visibleThreads.length - 1
+                    ? 'border-b border-divider'
+                    : ''
+                }
+              >
+                <MessageThread
+                  {...thread}
+                  onPress={() => onOpenThread(thread.name)}
+                />
+              </View>
             ))}
           </View>
         </View>
@@ -110,9 +164,7 @@ interface MessageThreadProps {
   preview: string;
   time: string;
   unread?: boolean;
-  image?: number;
-  icon?: string;
-  ambient?: boolean;
+  image: ImageSourcePropType;
   onPress?: () => void;
 }
 
@@ -122,8 +174,6 @@ function MessageThread({
   time,
   unread = false,
   image,
-  icon,
-  ambient = false,
   onPress,
 }: MessageThreadProps) {
   return (
@@ -131,43 +181,28 @@ function MessageThread({
       accessibilityLabel={`${name}: ${preview}`}
       accessibilityRole="button"
       className={[
-        'min-h-[88px] flex-row items-start gap-4 rounded-xl bg-surface p-4',
-        unread ? '' : 'opacity-90',
+        'min-h-[84px] flex-row items-center gap-3 px-2 py-4',
+        unread ? 'bg-primary-soft/50' : 'bg-transparent',
       ].join(' ')}
       disabled={!onPress}
       onPress={onPress}
-      style={styles.thread}
+      style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}
     >
       <View>
-        {image ? (
-          <Image
-            accessibilityLabel={name}
-            className="h-12 w-12 rounded-full border border-border-light"
-            source={image}
-          />
-        ) : (
-          <View
-            className={[
-              'h-12 w-12 items-center justify-center rounded-full',
-              ambient ? 'bg-ambient' : 'bg-divider',
-            ].join(' ')}
-          >
-            <MaterialCommunityIcons
-              color={colors.primary}
-              name={icon ?? 'email-outline'}
-              size={22}
-            />
-          </View>
-        )}
+        <Image
+          accessibilityLabel={name}
+          className="h-14 w-14 rounded-full border border-border"
+          source={image}
+        />
         {unread ? (
-          <View className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-alert" />
+          <View className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-white bg-primary" />
         ) : null}
       </View>
       <View className="min-w-0 flex-1 gap-1">
         <View className="flex-row items-center justify-between gap-2">
           <Text
             className={[
-              'min-w-0 flex-1 text-xl leading-7 text-text-primary',
+              'min-w-0 flex-1 text-base leading-6 text-text-primary',
               unread ? 'font-semibold' : 'font-medium',
             ].join(' ')}
             numberOfLines={1}
@@ -185,7 +220,7 @@ function MessageThread({
         </View>
         <Text
           className={[
-            'text-base leading-6',
+            'text-sm leading-5',
             unread ? 'font-semibold text-text-primary' : 'text-text-muted',
           ].join(' ')}
           numberOfLines={2}
@@ -197,12 +232,17 @@ function MessageThread({
   );
 }
 
-const styles = StyleSheet.create({
-  thread: {
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-});
+function formatThreadTime(iso: string) {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) {
+    return '';
+  }
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) {
+    return date.toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  }
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}

@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Request, Response, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 from stripe import SignatureVerificationError
 
 from app.core.auth import AdminUser
@@ -11,6 +11,7 @@ from app.domains.payments.dependencies import PaymentServiceDependency
 from app.domains.payments.schemas import (
     AttendanceConfirmRequest,
     AttendanceRead,
+    BookingListResponse,
     BookingRead,
     CancellationRead,
     ConnectAccountRead,
@@ -23,10 +24,32 @@ from app.domains.payments.schemas import (
     ParticipantRead,
     PaymentIntentRead,
     PaymentRead,
+    ReceiptRead,
+    RescheduleRequest,
 )
 from app.domains.users.models import CoachStatus, User
 
 router = APIRouter()
+
+
+# ---------------------------------------------------------------------------
+# Booking list (learner)
+# ---------------------------------------------------------------------------
+
+
+@router.get(
+    "/bookings",
+    response_model=list[BookingRead],
+    tags=["bookings"],
+)
+async def list_bookings(
+    user: LearnerUser,
+    service: PaymentServiceDependency,
+    status_filter: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: str | None = None,
+) -> list[BookingRead]:
+    return await service.list_bookings(user, status_filter=status_filter, limit=limit, cursor=cursor)
 
 
 def _require_coach(user: User) -> None:
@@ -268,3 +291,40 @@ async def stripe_webhook(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         ) from exc
     return {"status": "accepted" if created else "duplicate"}
+
+
+# ---------------------------------------------------------------------------
+# Reschedule booking (learner)
+# ---------------------------------------------------------------------------
+
+
+@router.patch(
+    "/bookings/{booking_id}/reschedule",
+    response_model=BookingRead,
+    tags=["bookings"],
+)
+async def reschedule_booking(
+    booking_id: UUID,
+    payload: RescheduleRequest,
+    user: LearnerUser,
+    service: PaymentServiceDependency,
+) -> BookingRead:
+    return await service.reschedule_booking(user, booking_id, payload)
+
+
+# ---------------------------------------------------------------------------
+# Receipt
+# ---------------------------------------------------------------------------
+
+
+@router.get(
+    "/bookings/{booking_id}/receipt",
+    response_model=ReceiptRead,
+    tags=["payments"],
+)
+async def get_receipt(
+    booking_id: UUID,
+    user: LearnerUser,
+    service: PaymentServiceDependency,
+) -> ReceiptRead:
+    return await service.get_receipt(user, booking_id)

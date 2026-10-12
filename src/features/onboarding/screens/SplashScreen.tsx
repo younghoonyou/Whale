@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import WhaleLogo from '../../../assets/images/whale-logo.svg';
 import { colors } from '../../../theme/tokens';
+
+const whaleLogo = require('../../../assets/images/whale-logo.png');
 
 export function SplashScreen() {
   return (
@@ -12,10 +13,10 @@ export function SplashScreen() {
         className="mb-6 h-24 w-24 items-center justify-center rounded-full bg-background"
         style={styles.logoContainer}
       >
-        <WhaleLogo
-          width={40}
-          height={44}
-          color={colors.primary}
+        <Image
+          source={whaleLogo}
+          style={styles.logo}
+          resizeMode="contain"
           accessibilityLabel="Whale logo"
         />
       </View>
@@ -34,6 +35,10 @@ export function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
+  logo: {
+    width: 40,
+    height: 40,
+  },
   logoContainer: {
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },

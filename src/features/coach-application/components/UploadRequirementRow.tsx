@@ -9,6 +9,7 @@ interface UploadRequirementRowProps {
   iconName: string;
   onPress: () => void;
   disabled?: boolean;
+  statusLabel?: string;
 }
 
 export function UploadRequirementRow({
@@ -17,10 +18,13 @@ export function UploadRequirementRow({
   iconName,
   onPress,
   disabled = false,
+  statusLabel,
 }: UploadRequirementRowProps) {
+  const status = disabled ? 'UNAVAILABLE' : statusLabel ?? 'REQUIRED';
+
   return (
     <Pressable
-      accessibilityLabel={`${title}. ${detail}. Pending`}
+      accessibilityLabel={`${title}. ${detail}. ${status}`}
       accessibilityRole="button"
       disabled={disabled}
       accessibilityState={{ disabled }}
@@ -47,7 +51,7 @@ export function UploadRequirementRow({
       <View className="flex-row items-center gap-2">
         <View className="rounded-full bg-icon-surface px-2 py-1">
           <Text className="text-xs font-bold leading-4 text-text-muted">
-            {disabled ? 'UNAVAILABLE' : 'PENDING'}
+            {status}
           </Text>
         </View>
         <MaterialCommunityIcons

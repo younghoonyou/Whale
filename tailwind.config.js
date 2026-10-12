@@ -6,12 +6,17 @@ module.exports = {
     extend: {
       colors: {
         primary: '#101E5A',
+        'primary-pressed': '#0A1442',
+        'primary-soft': '#E9EEFA',
         secondary: '#5D80B6',
         background: '#F7F8F9',
         surface: '#FFFFFF',
+        'surface-secondary': '#F1F4F8',
         'text-primary': '#191C1D',
         'text-brand': '#101E5A',
         'text-muted': '#454650',
+        'text-secondary': '#5F6572',
+        border: '#D8DCE5',
         'border-light': '#C6C5D1',
         'border-strong': '#ACBDD3',
         'icon-surface': '#EDEEEF',
@@ -32,6 +37,11 @@ module.exports = {
       },
       maxWidth: {
         content: '448px',
+      },
+      borderRadius: {
+        sm: '8px',
+        md: '12px',
+        lg: '18px',
       },
     },
   },

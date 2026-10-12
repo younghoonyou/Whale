@@ -22,6 +22,8 @@ DerivedData
 *.xcuserstate
 **/.xcode.env.local
 
+.ruff_cache/
+.stripe-sdk-inspect/
 # Android/IntelliJ
 #
 build/

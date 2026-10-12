@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { colors } from '../../theme/tokens';
 import { TaskHeader } from '../../components/navigation/TaskHeader';
@@ -31,6 +38,37 @@ export function PasscodeScreen({
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const alive = useRef(true);
+  const shakeOffset = useRef(new Animated.Value(0)).current;
+  const shake = useCallback(() => {
+    shakeOffset.setValue(0);
+    Animated.sequence([
+      Animated.timing(shakeOffset, {
+        toValue: -10,
+        duration: 55,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shakeOffset, {
+        toValue: 10,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shakeOffset, {
+        toValue: -8,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shakeOffset, {
+        toValue: 8,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shakeOffset, {
+        toValue: 0,
+        duration: 55,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [shakeOffset]);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -38,7 +76,7 @@ export function PasscodeScreen({
       current.current = '';
     };
   }, []);
-  const submit = async () => {
+  const submit = useCallback(async () => {
     if (digits.length !== 6 || submitting.current) {
       return;
     }
@@ -60,6 +98,7 @@ export function PasscodeScreen({
         setStep('confirm');
       } else if (digits !== first) {
         setError('Passwords do not match. Enter your new password again.');
+        shake();
         setFirst('');
         setStep('new');
       } else if (mode === 'change') {
@@ -77,6 +116,7 @@ export function PasscodeScreen({
             ? cause.message
             : 'Unable to continue. Please try again.',
         );
+        shake();
       }
     } finally {
       if (alive.current) {
@@ -85,7 +125,12 @@ export function PasscodeScreen({
       }
       submitting.current = false;
     }
-  };
+  }, [digits, first, mode, onSubmit, shake, step]);
+  useEffect(() => {
+    if (mode === 'unlock' && digits.length === 6) {
+      void submit();
+    }
+  }, [digits, mode, submit]);
   const title =
     mode === 'unlock'
       ? 'Welcome back.'
@@ -116,7 +161,9 @@ export function PasscodeScreen({
         bounces={false}
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.panel}>
+        <Animated.View
+          style={[s.panel, { transform: [{ translateX: shakeOffset }] }]}
+        >
           <View style={s.icon}>
             <Icon
               name={mode === 'unlock' ? 'lock-outline' : 'shield-lock-outline'}
@@ -147,7 +194,7 @@ export function PasscodeScreen({
           <Text accessibilityRole={error ? 'alert' : 'text'} style={s.error}>
             {error || ' '}
           </Text>
-        </View>
+        </Animated.View>
         <View style={s.keypad}>
           {KEYPAD_ROWS.map((row, rowIndex) => (
             <View key={`row-${rowIndex}`} style={s.keypadRow}>
@@ -197,30 +244,26 @@ export function PasscodeScreen({
             </View>
           ))}
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            mode === 'unlock'
-              ? 'Unlock Whale'
-              : step === 'confirm'
-              ? 'Save password'
-              : 'Continue'
-          }
-          accessibilityState={{ disabled: busy || digits.length !== 6 }}
-          disabled={busy || digits.length !== 6}
-          onPress={submit}
-          style={[s.button, (busy || digits.length !== 6) && s.disabled]}
-        >
-          <Text style={s.buttonText}>
-            {busy
-              ? 'Please wait…'
-              : mode === 'unlock'
-              ? 'Unlock Whale'
-              : step === 'confirm'
-              ? 'Save password'
-              : 'Continue'}
-          </Text>
-        </Pressable>
+        {mode === 'unlock' ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              step === 'confirm' ? 'Save password' : 'Continue'
+            }
+            accessibilityState={{ disabled: busy || digits.length !== 6 }}
+            disabled={busy || digits.length !== 6}
+            onPress={submit}
+            style={[s.button, (busy || digits.length !== 6) && s.disabled]}
+          >
+            <Text style={s.buttonText}>
+              {busy
+                ? 'Please wait…'
+                : step === 'confirm'
+                ? 'Save password'
+                : 'Continue'}
+            </Text>
+          </Pressable>
+        )}
         <Text style={s.footer}>
           Six digits. Just for you.{'\n'}Required every time you return to the
           app.

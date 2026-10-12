@@ -46,6 +46,7 @@ export function ProfileScreen({
   onLogout,
 }: ProfileScreenProps) {
   const [personal] = useLocalState('personal', { fullName: 'Hoon Yu' });
+  const [location] = useLocalState('location', 'Burnaby, BC');
   const [photo] = useLocalState('photo', 0);
   const activityItems: SettingItem[] = [
     {
@@ -55,16 +56,19 @@ export function ProfileScreen({
       onPress: onMyReviews,
     },
     {
-      id: 'payments',
-      label: 'Payment methods',
-      icon: 'credit-card-outline',
-      onPress: onPaymentMethods,
-    },
-    {
       id: 'training',
       label: 'Training preferences',
       icon: 'tune-variant',
       onPress: onTrainingPreferences,
+    },
+  ];
+  const paymentItems: SettingItem[] = [
+    {
+      id: 'payments',
+      label: 'Payment methods',
+      description: 'Manage saved payment options',
+      icon: 'credit-card-outline',
+      onPress: onPaymentMethods,
     },
   ];
   const accountItems: SettingItem[] = [
@@ -120,12 +124,12 @@ export function ProfileScreen({
         contentContainerClassName="items-center pb-12"
         showsVerticalScrollIndicator={false}
       >
-        <View className="w-full max-w-content gap-6 px-5 pt-4">
-          <View className="items-center pb-2 pt-2">
+        <View className="w-full max-w-content gap-7 px-5 pb-4 pt-3">
+          <View className="items-center pb-1 pt-2">
             <View>
               <Image
-                accessibilityLabel="Hoon Yu"
-                className="h-24 w-24 rounded-full border-2 border-white"
+                accessibilityLabel={personal.fullName}
+                className="h-24 w-24 rounded-full border-4 border-white"
                 source={
                   photo === 1
                     ? require('../../../assets/images/profile-personal-info.png')
@@ -135,7 +139,7 @@ export function ProfileScreen({
               <Pressable
                 accessibilityLabel="Edit profile picture"
                 accessibilityRole="button"
-                className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full bg-primary"
+                className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-primary"
                 onPress={onEditPhoto}
               >
                 <MaterialCommunityIcons
@@ -158,37 +162,51 @@ export function ProfileScreen({
                 Learner
               </Text>
             </View>
+            <View className="mt-2 flex-row items-center gap-1">
+              <MaterialCommunityIcons
+                color={colors.textSubtle}
+                name="map-marker-outline"
+                size={14}
+              />
+              <Text className="text-xs text-text-secondary">{location}</Text>
+            </View>
           </View>
 
           <ProfileSection label="MY ACTIVITY">
             <SettingsGroup compact items={activityItems} />
           </ProfileSection>
 
+          <ProfileSection label="PAYMENTS">
+            <SettingsGroup compact items={paymentItems} />
+          </ProfileSection>
+
           <ProfileSection label="COACHING">
             <Pressable
               accessibilityRole="button"
-              className="overflow-hidden rounded-xl bg-primary p-6"
+              className="overflow-hidden rounded-lg border border-border bg-primary-soft p-5"
               onPress={onBecomeCoach}
+              style={({ pressed }) => ({ opacity: pressed ? 0.84 : 1 })}
             >
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-white/10">
+              <View className="h-11 w-11 items-center justify-center rounded-md bg-primary">
                 <MaterialCommunityIcons
                   color={colors.surface}
                   name="whistle-outline"
                   size={22}
                 />
               </View>
-              <Text className="mt-3 text-xl font-semibold leading-7 text-white">
+              <Text className="mt-4 text-xl font-bold leading-7 text-text-brand">
                 Become a coach
               </Text>
-              <Text className="mt-1 max-w-[240px] text-sm leading-5 text-white/80">
-                Share your expertise and start earning with Whale.
+              <Text className="mt-1 max-w-[310px] text-sm leading-5 text-text-secondary">
+                Turn your experience into coaching sessions and connect with
+                local learners.
               </Text>
               <View className="mt-3 flex-row items-center gap-2">
-                <Text className="text-sm font-medium leading-5 text-accent">
+                <Text className="text-sm font-semibold leading-5 text-text-brand">
                   Get started
                 </Text>
                 <MaterialCommunityIcons
-                  color={colors.accent}
+                  color={colors.primary}
                   name="arrow-right"
                   size={16}
                 />

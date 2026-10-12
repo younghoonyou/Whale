@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+# Husky pre-commit hook
+# Runs lint-staged (JS/TS) then backend checks (ruff + pytest unit tests).
+# Exit non-zero to abort the commit.
+
+set -e
+
+# ── Frontend: lint-staged (ESLint + TypeScript type check on staged files) ──
+cd "$(git rev-parse --show-toplevel)"
+npx lint-staged
+
+# ── Backend: ruff lint/format check + fast unit tests ──────────────────────
+cd backend
+if [ -d ".venv" ]; then
+  PYTHON=".venv/bin/python"
+else
+  PYTHON="python3"
+fi
+
+echo "→ ruff check"
+"$PYTHON" -m ruff check app tests
+
+echo "→ ruff format (check-only)"
+"$PYTHON" -m ruff format --check app tests
+
+echo "→ pytest (unit tests only – no real DB)"
+"$PYTHON" -m pytest tests/ \
+  --ignore=tests/test_payment_workflows.py \
+  -q --tb=short \
+  -x

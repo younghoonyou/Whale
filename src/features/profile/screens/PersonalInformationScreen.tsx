@@ -54,7 +54,7 @@ export function PersonalInformationScreen({
           <View className="items-center">
             <View className="overflow-hidden rounded-full border-2 border-white">
               <Image
-                accessibilityLabel="Alexia Morgan"
+                accessibilityLabel={fullName || 'Profile photo'}
                 className="h-24 w-24 rounded-full"
                 source={
                   photo === 1

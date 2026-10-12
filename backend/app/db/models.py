@@ -1,5 +1,11 @@
 """Import all ORM models so Alembic can discover their metadata."""
 
+from app.domains.coaches.models import (
+    Certification,
+    CoachProfile,
+    CoachSport,
+    WeeklySlot,
+)
 from app.domains.lessons.models import Lesson, LessonParticipant
 from app.domains.payments.models import (
     Attendance,
@@ -22,7 +28,10 @@ __all__ = [
     "Attendance",
     "AuditLog",
     "Booking",
+    "Certification",
     "CoachPayout",
+    "CoachProfile",
+    "CoachSport",
     "CoachTransfer",
     "DisputeResolution",
     "Lesson",
@@ -35,4 +44,5 @@ __all__ = [
     "SettlementOperation",
     "StripeWebhookEvent",
     "User",
+    "WeeklySlot",
 ]

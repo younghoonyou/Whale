@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { WhaleLoadingIndicator } from '../components/common/WhaleLoadingIndicator';
+
 export const LOCAL_DATA_KEY = 'whale.local.v1';
 type Data = Record<string, unknown>;
 const Context = createContext<{
@@ -80,7 +82,7 @@ export function LocalDataProvider({ children }: { children: ReactNode }) {
           ) : null}
         </View>
       ) : null}
-      {ready ? children : <Text>Loading Whale…</Text>}
+      {ready ? children : <WhaleLoadingIndicator />}
     </Context.Provider>
   );
 }
@@ -98,6 +100,15 @@ export function useLocalState<T>(
     value => context.update(key, value, initial),
   ];
 }
+
+export function useLocalData() {
+  const context = useContext(Context);
+  if (!context) {
+    throw new Error('LocalDataProvider is required');
+  }
+  return context.data;
+}
+
 export function useClearLocalData() {
   const context = useContext(Context);
   if (!context) {

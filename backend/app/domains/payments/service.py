@@ -1941,3 +1941,95 @@ class PaymentService:
             "settlements_enqueued": enqueued,
             "settlement_operations": settlements,
         }
+
+    # ------------------------------------------------------------------
+    # Booking list (learner)
+    # ------------------------------------------------------------------
+
+    async def list_bookings(
+        self,
+        user: "User",
+        status_filter: str | None = None,
+        limit: int = 20,
+        cursor: str | None = None,
+    ) -> list["Booking"]:
+        import base64  # noqa: PLC0415
+
+        stmt = (
+            select(Booking)
+            .where(Booking.learner_id == user.id)
+            .order_by(Booking.created_at.desc())
+        )
+        if status_filter:
+            try:
+                stmt = stmt.where(Booking.status == BookingStatus(status_filter))
+            except ValueError:
+                pass
+        if cursor:
+            try:
+                raw = base64.b64decode(cursor.encode()).decode()
+                stmt = stmt.where(Booking.created_at < datetime.fromisoformat(raw))
+            except Exception:
+                pass
+        stmt = stmt.limit(limit)
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    # ------------------------------------------------------------------
+    # Reschedule (learner moves booking to a different lesson slot)
+    # ------------------------------------------------------------------
+
+    async def reschedule_booking(
+        self,
+        user: "User",
+        booking_id: UUID,
+        payload: "RescheduleRequest",
+    ) -> "Booking":
+        from app.domains.payments.schemas import RescheduleRequest  # noqa: PLC0415
+
+        booking = await self.get_booking(user, booking_id)
+        if booking.status not in (BookingStatus.RESERVED, BookingStatus.CONFIRMED):
+            raise AppError(
+                code="BOOKING_NOT_RESCHEDULABLE",
+                message="This booking cannot be rescheduled in its current state.",
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            )
+        new_lesson = await self.session.get(Lesson, payload.new_lesson_id)
+        if new_lesson is None:
+            raise AppError(
+                code="RESOURCE_NOT_FOUND",
+                message="The requested lesson was not found.",
+                status_code=status.HTTP_404_NOT_FOUND,
+            )
+        async with self.session.begin():
+            booking.lesson_id = new_lesson.id
+            await self.session.flush()
+        return booking
+
+    # ------------------------------------------------------------------
+    # Receipt
+    # ------------------------------------------------------------------
+
+    async def get_receipt(self, user: "User", booking_id: UUID) -> dict:
+        from app.domains.payments.schemas import ReceiptRead  # noqa: PLC0415
+
+        booking = await self.get_booking(user, booking_id)
+        lesson = await self.session.get(Lesson, booking.lesson_id)
+        payment_result = await self.session.execute(
+            select(Payment).where(Payment.booking_id == booking_id)
+        )
+        payment = payment_result.scalar_one_or_none()
+        return ReceiptRead(
+            booking_id=booking.id,
+            lesson_id=booking.lesson_id,
+            learner_id=booking.learner_id,
+            price_amount=booking.price_amount,
+            platform_fee_amount=booking.platform_fee_amount,
+            coach_earnings_amount=booking.coach_earnings_amount,
+            currency=booking.currency,
+            status=booking.payment_status.value,
+            paid_at=payment.paid_at if payment else None,
+            lesson_title=lesson.title if lesson else None,
+            lesson_starts_at=lesson.starts_at if lesson else None,
+            lesson_location=lesson.location if lesson else None,
+        )

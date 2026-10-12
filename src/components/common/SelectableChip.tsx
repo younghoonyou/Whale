@@ -23,14 +23,15 @@ export function SelectableChip({
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
       className={[
-        'min-h-[42px] flex-row items-center justify-center gap-2 rounded-full border px-4',
-        isSelected
-          ? 'border-primary bg-primary'
-          : 'border-border-light bg-surface',
+        'min-h-11 flex-row items-center justify-center gap-2 rounded-full border px-4',
+        isSelected ? 'border-primary bg-primary' : 'border-border bg-surface',
         className,
       ].join(' ')}
       onPress={onPress}
-      style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.78 : 1,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
+      })}
     >
       {iconName ? (
         <MaterialCommunityIcons

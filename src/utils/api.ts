@@ -1,9 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 
-import { API_BASE_URL } from '../config/api';
-
-const TOKEN_KEY = 'token';
+import { API_BASE_URL, API_V1_PREFIX } from '../config/api';
+import {
+  clearAuthToken,
+  getAuthToken,
+  setAuthToken,
+} from '../services/session';
 
 type UnauthorizedHandler = () => void;
 
@@ -14,17 +16,7 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
   unauthorizedHandler = handler;
 }
 
-export async function getAuthToken(): Promise<string | null> {
-  return AsyncStorage.getItem(TOKEN_KEY);
-}
-
-export async function setAuthToken(token: string): Promise<void> {
-  await AsyncStorage.setItem(TOKEN_KEY, token);
-}
-
-export async function clearAuthToken(): Promise<void> {
-  await AsyncStorage.removeItem(TOKEN_KEY);
-}
+export { clearAuthToken, getAuthToken, setAuthToken };
 
 async function handleUnauthorized() {
   if (isHandlingUnauthorized) {
@@ -42,7 +34,7 @@ async function handleUnauthorized() {
 }
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: `${API_BASE_URL}${API_V1_PREFIX}`,
 });
 
 api.interceptors.request.use(async config => {

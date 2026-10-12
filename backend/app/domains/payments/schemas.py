@@ -179,3 +179,27 @@ class DisputeResolutionRequest(BaseModel):
     ]
     rationale: str = Field(min_length=1, max_length=5000)
     evidence: dict[str, object] = Field(default_factory=dict)
+
+
+class BookingListResponse(BaseModel):
+    items: list[BookingRead]
+    next_cursor: str | None
+
+
+class RescheduleRequest(BaseModel):
+    new_lesson_id: UUID
+
+
+class ReceiptRead(BaseModel):
+    booking_id: UUID
+    lesson_id: UUID
+    learner_id: UUID
+    price_amount: int
+    platform_fee_amount: int
+    coach_earnings_amount: int
+    currency: str
+    status: str
+    paid_at: datetime | None
+    lesson_title: str | None = None
+    lesson_starts_at: datetime | None = None
+    lesson_location: str | None = None

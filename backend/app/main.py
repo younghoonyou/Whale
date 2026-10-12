@@ -18,6 +18,7 @@ from app.core.security_middleware import (
 from app.db.session import close_database
 from app.domains.auth.identity import create_identity_provider
 from app.domains.payments.stripe_gateway import StripeGateway
+from app.domains.proximity.router import ws_router
 from app.redis.client import close_redis_client, create_redis_client
 
 
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     app.include_router(health_router)
     app.include_router(webhook_router)
+    app.include_router(ws_router)  # WebSocket proximity (no /api/v1 prefix)
     app.include_router(api_v1_router, prefix=resolved_settings.api_v1_prefix)
     return app
 

@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useLocalState } from '../../../state/LocalData';
 import { coaches } from '../../../state/catalog';
 import { SelectableChip } from '../../../components/common/SelectableChip';
+import { EmptyState } from '../../../components/common/EmptyState';
 import {
   LearnerTabBar,
   type LearnerTab,
 } from '../../../components/navigation/LearnerTabBar';
 import { TopAppBar } from '../../../components/navigation/TopAppBar';
-import { FavoriteCoachCard } from '../components/FavoriteCoachCard';
+import { CoachCard } from '../../coaches/components/CoachCard';
 
 type SportFilter = 'All' | 'Fitness' | 'Tennis' | 'Pickleball';
 
@@ -21,13 +22,6 @@ interface FavoritesScreenProps {
 }
 
 const filters: SportFilter[] = ['All', 'Fitness', 'Tennis', 'Pickleball'];
-
-const initialCoaches = coaches.map(coach => ({
-  ...coach,
-  sport: 'Tennis',
-  location: 'Burnaby, BC',
-  badge: coach.badge === 'NEW' ? ('NEW' as const) : ('VERIFIED COACH' as const),
-}));
 
 export function FavoritesScreen({
   onSelectTab,
@@ -41,7 +35,7 @@ export function FavoritesScreen({
     [],
   );
 
-  const visibleCoaches = initialCoaches.filter(
+  const visibleCoaches = coaches.filter(
     coach =>
       favoriteIds.includes(coach.id) &&
       (selectedFilter === 'All' || coach.sport === selectedFilter),
@@ -59,7 +53,7 @@ export function FavoritesScreen({
         contentContainerClassName="items-center pb-6"
         showsVerticalScrollIndicator={false}
       >
-        <View className="w-full max-w-content gap-6 px-5 py-6">
+        <View className="w-full max-w-content gap-6 px-5 pb-8 pt-3">
           <ScrollView
             contentContainerClassName="gap-2"
             horizontal
@@ -76,16 +70,29 @@ export function FavoritesScreen({
           </ScrollView>
           <View className="gap-4">
             {!visibleCoaches.length ? (
-              <Text>
-                No favorites yet. Save coaches using the heart on their profile.
-              </Text>
+              <EmptyState
+                actionLabel="Explore coaches"
+                description={
+                  favoriteIds.length
+                    ? 'No saved coaches match this sport filter.'
+                    : 'Save coaches you like and they will appear here for quick access.'
+                }
+                icon="heart-outline"
+                onAction={() => onSelectTab('explore')}
+                title={
+                  favoriteIds.length
+                    ? 'No matching favorites'
+                    : 'No favorites yet'
+                }
+              />
             ) : null}
             {visibleCoaches.map(coach => (
-              <FavoriteCoachCard
+              <CoachCard
                 key={coach.id}
-                {...coach}
-                onPress={() => onOpenCoach(coach.id)}
-                onRemoveFavorite={() =>
+                coach={coach}
+                isFavorite
+                onPress={onOpenCoach}
+                onToggleFavorite={() =>
                   setFavoriteIds(current =>
                     current.filter(id => id !== coach.id),
                   )

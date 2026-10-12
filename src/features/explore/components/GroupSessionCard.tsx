@@ -1,14 +1,13 @@
 import {
   Image,
   Pressable,
-  StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
-import { colors } from '../../../theme/tokens';
+import { colors, shadows } from '../../../theme/tokens';
 import type { GroupSessionSummary } from '../types';
 
 interface GroupSessionCardProps {
@@ -16,18 +15,15 @@ interface GroupSessionCardProps {
   onJoin: (sessionId: string) => void;
 }
 
-export function GroupSessionCard({
-  session,
-  onJoin,
-}: GroupSessionCardProps) {
+export function GroupSessionCard({ session, onJoin }: GroupSessionCardProps) {
   const { width } = useWindowDimensions();
-  const cardWidth = Math.min(280, width - 56);
+  const cardWidth = Math.min(304, width - 56);
   const isNearlyFull = session.seatsLeft <= 3;
 
   return (
     <View
-      className="overflow-hidden rounded-2xl bg-surface"
-      style={[styles.card, { width: cardWidth }]}
+      className="overflow-hidden rounded-lg border border-border bg-surface"
+      style={[shadows.card, { width: cardWidth }]}
     >
       <View>
         <Image
@@ -35,10 +31,10 @@ export function GroupSessionCard({
           className="w-full"
           resizeMode="cover"
           source={session.image}
-          style={{ aspectRatio: 280 / 160 }}
+          style={{ aspectRatio: 304 / 174 }}
         />
-        <View className="absolute left-3 top-3 rounded bg-link px-2 py-1">
-          <Text className="text-xs font-bold leading-4 tracking-[0.6px] text-white">
+        <View className="absolute left-3 top-3 rounded-full bg-primary-soft px-2.5 py-1">
+          <Text className="text-[10px] font-bold leading-4 tracking-[0.6px] text-text-brand">
             GROUP
           </Text>
         </View>
@@ -88,7 +84,7 @@ export function GroupSessionCard({
           <Pressable
             accessibilityLabel={`Join ${session.title}`}
             accessibilityRole="button"
-            className="min-h-8 items-center justify-center rounded-lg bg-primary px-4"
+            className="min-h-11 items-center justify-center rounded-md bg-primary px-5"
             onPress={() => onJoin(session.id)}
           >
             <Text className="text-sm font-medium leading-5 text-white">
@@ -100,13 +96,3 @@ export function GroupSessionCard({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
-  },
-});

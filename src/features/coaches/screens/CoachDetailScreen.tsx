@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  ImageBackground,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +13,7 @@ import MapView, { Marker } from 'react-native-maps';
 
 import { useLocalState } from '../../../state/LocalData';
 import { coaches } from '../../../state/catalog';
+import { VerificationBadge } from '../../../components/common/VerificationBadge';
 import { colors, layout } from '../../../theme/tokens';
 
 type PackageId = 'single' | 'five' | 'ten';
@@ -36,7 +37,11 @@ const packages = [
   { id: 'ten', label: '10 sessions', price: 600, savings: 'Save $50' },
 ] as const;
 
-const specialties = ['Forehand', 'Backhand', 'Match Strategy', 'Footwork'];
+const specialtiesBySport = {
+  Tennis: ['Forehand', 'Backhand', 'Match Strategy', 'Footwork'],
+  Fitness: ['Strength', 'Mobility', 'Technique', 'General Fitness'],
+  Pickleball: ['Dinking', 'Positioning', 'Serve', 'Strategy'],
+} as const;
 
 const trainingLocation = {
   latitude: 49.226559,
@@ -55,6 +60,7 @@ export function CoachDetailScreen({
   const contentWidth = Math.min(width, layout.maxContentWidth);
   const heroHeight = Math.min(400, contentWidth * (400 / 390));
   const coach = coaches.find(item => item.id === coachId) ?? coaches[0];
+  const specialties = specialtiesBySport[coach.sport];
   const [favoriteIds, setFavoriteIds] = useLocalState<string[]>(
     'favorites',
     [],
@@ -79,12 +85,13 @@ export function CoachDetailScreen({
         showsVerticalScrollIndicator={false}
       >
         <View className="w-full max-w-content">
-          <ImageBackground
-            accessibilityLabel={coach.name}
-            resizeMode="cover"
-            source={coach.image}
-            style={{ height: heroHeight }}
-          >
+          <View style={{ height: heroHeight }}>
+            <Image
+              accessibilityLabel={coach.name}
+              className="absolute inset-0 h-full w-full"
+              resizeMode="cover"
+              source={coach.image}
+            />
             <View className="absolute inset-0 bg-primary/20" />
             <View className="absolute bottom-0 left-0 right-0 h-44 bg-primary/60" />
 
@@ -112,24 +119,19 @@ export function CoachDetailScreen({
             </View>
 
             <View className="absolute bottom-0 left-0 right-0 gap-1 px-5 pb-6">
-              <View className="self-start flex-row items-center gap-1 rounded bg-primary px-2 py-0.5">
-                <MaterialCommunityIcons
-                  color={colors.surface}
-                  name="check-decagram"
-                  size={11}
-                />
-                <Text className="text-[10px] font-bold leading-[15px] tracking-[0.5px] text-white">
-                  VERIFIED
-                </Text>
-              </View>
-              <Text className="text-base leading-6 text-white">
+              {coach.badge === 'VERIFIED' ? (
+                <View className="self-start">
+                  <VerificationBadge compact />
+                </View>
+              ) : null}
+              <Text className="text-2xl font-bold leading-8 text-white">
                 {coach.name}
               </Text>
               <Text className="text-base leading-6 text-white/90">
-                {coach.description}
+                {coach.title} · {coach.sport}
               </Text>
             </View>
-          </ImageBackground>
+          </View>
 
           <View className="-mt-4 gap-6 px-5">
             <View className="flex-row gap-2">
@@ -140,7 +142,7 @@ export function CoachDetailScreen({
               />
               <StatCard
                 icon="map-marker-outline"
-                label="Burnaby, BC"
+                label={coach.location}
                 value={`${coach.distanceKm} km`}
               />
             </View>
@@ -148,16 +150,15 @@ export function CoachDetailScreen({
             <Card>
               <CardTitle>About</CardTitle>
               <Text className="text-base leading-[26px] text-text-muted">
-                Certified tennis coach focused on high-performance technique and
-                competitive strategy. I help intermediate and advanced players
-                level up their game.
+                Local {coach.sport.toLowerCase()} coach focused on clear,
+                practical instruction and helping learners build confidence.
               </Text>
               <View className="mt-1 flex-row border-t border-divider pt-5">
-                <InfoColumn label="EXPERIENCE" value={'8 years\ncoaching'} />
                 <InfoColumn
-                  label="PLAYING BACKGROUND"
-                  value="12 years playing"
+                  label="EXPERIENCE"
+                  value={`${coach.experienceYears} years\ncoaching`}
                 />
+                <InfoColumn label="SPORT" value={coach.sport} />
               </View>
             </Card>
 
@@ -177,21 +178,41 @@ export function CoachDetailScreen({
               </View>
             </Card>
 
-            <View
-              className="flex-row items-center gap-4 rounded-xl border-l-4 border-primary bg-surface px-4 py-4"
-              style={styles.card}
-            >
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-ambient">
-                <MaterialCommunityIcons
-                  color={colors.primary}
-                  name="certificate-outline"
-                  size={22}
-                />
-              </View>
-              <View className="min-w-0 flex-1 gap-1">
-                <Text className="text-base leading-6 text-text-brand">
-                  Tennis Canada Instructor
-                </Text>
+            {coach.credential?.status === 'verified' ? (
+              <View
+                className="gap-4 rounded-lg border border-border bg-surface p-5"
+                style={styles.card}
+              >
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-3">
+                    <View className="h-11 w-11 items-center justify-center rounded-md bg-primary-soft">
+                      <MaterialCommunityIcons
+                        color={colors.primary}
+                        name="certificate-outline"
+                        size={22}
+                      />
+                    </View>
+                    <View>
+                      <Text className="text-xs font-medium uppercase tracking-[0.6px] text-text-subtle">
+                        Coaching credential
+                      </Text>
+                      <Text className="text-base font-semibold text-text-brand">
+                        {coach.credential.name}
+                      </Text>
+                    </View>
+                  </View>
+                  <MaterialCommunityIcons
+                    color={colors.primary}
+                    name="check-decagram"
+                    size={20}
+                  />
+                </View>
+                <View className="border-t border-divider pt-3">
+                  <Text className="text-xs text-text-muted">Issuer</Text>
+                  <Text className="mt-1 text-sm font-medium text-text-primary">
+                    {coach.credential.issuer}
+                  </Text>
+                </View>
                 <View className="flex-row items-center gap-1">
                   <MaterialCommunityIcons
                     color={colors.link}
@@ -199,11 +220,11 @@ export function CoachDetailScreen({
                     size={13}
                   />
                   <Text className="text-sm leading-5 text-link">
-                    Verified by Whale
+                    Verified Coach
                   </Text>
                 </View>
               </View>
-            </View>
+            ) : null}
 
             <Card>
               <CardTitle>Pricing</CardTitle>

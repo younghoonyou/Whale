@@ -6,6 +6,14 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 
+jest.mock('@tanstack/react-query', () => {
+  const actual = jest.requireActual('@tanstack/react-query');
+  return {
+    ...actual,
+    QueryClientProvider: ({ children }) => children,
+  };
+});
+
 jest.useFakeTimers();
 
 test('moves through the onboarding screens and enables role selection', async () => {
@@ -33,8 +41,9 @@ test('moves through the onboarding screens and enables role selection', async ()
 
   expect(JSON.stringify(renderer!.toJSON())).toContain('Whale');
 
-  ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     jest.advanceTimersByTime(1400);
+    await Promise.resolve();
   });
 
   const welcomeButtons = renderer!.root.findAllByProps({

@@ -6,6 +6,6 @@ module.exports = {
   },
   setupFiles: ['<rootDir>/jest.setup.js'],
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|nativewind|react-native-css-interop)/)',
+    'node_modules/(?!(react-native|@react-native|nativewind|react-native-css-interop|@tanstack)/)',
   ],
 };
